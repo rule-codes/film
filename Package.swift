@@ -1,0 +1,119 @@
+// swift-tools-version: 6.4
+
+import PackageDescription
+
+let package = Package(
+    name: "film",
+    platforms: [
+        .macOS(.v27),
+        .iOS(.v27),
+        .tvOS(.v27),
+        .watchOS(.v27),
+        .visionOS(.v27),
+    ],
+    products: [
+        .library(name: "Film", targets: ["Film"]),
+        .library(name: "Film Command", targets: ["Film Command"]),
+    ],
+    traits: [
+        .trait(name: "Command", description: "Film Command: a film's proofs, sound, movie and review written from the command line")
+    ],
+    dependencies: [
+        .package(url: "https://github.com/rule-codes/motion", branch: "main", traits: ["Encoding", "File", "Picture"]),
+        .package(url: "https://github.com/rule-codes/motion-reel", branch: "main", traits: ["Metal"]),
+        .package(url: "https://github.com/rule-codes/picture", branch: "main", traits: ["CPU", "Coder", "Drawing", "Metal", "PNG", "Store"]),
+        .package(url: "https://github.com/rule-codes/sound", branch: "main", traits: ["File", "Decoding"]),
+        .package(url: "https://github.com/rule-codes/itu-r-bs-1770", branch: "main", traits: ["Signal"]),
+        .package(url: "https://github.com/rule-codes/path", branch: "main"),
+        .package(url: "https://github.com/rule-codes/shader", branch: "main"),
+        .package(url: "https://github.com/rule-codes/signal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/timeline", branch: "main"),
+        .package(url: "https://github.com/rule-codes/arguments", branch: "main"),
+        .package(url: "https://github.com/rule-codes/file-cache", branch: "main"),
+        .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
+        .package(url: "https://github.com/rule-codes/process", branch: "main"),
+    ],
+    targets: [
+        .target(
+            name: "Film",
+            dependencies: [
+                .product(name: "Motion", package: "motion"),
+                .product(name: "Motion Reel", package: "motion-reel"),
+                .product(name: "Picture", package: "picture"),
+                .product(name: "Signal", package: "signal"),
+                .product(name: "Timeline", package: "timeline"),
+            ]
+        ),
+        .target(
+            name: "Film Command",
+            dependencies: [
+                .target(name: "Film"),
+                .product(name: "Motion Reel", package: "motion-reel"),
+                .product(name: "Motion Reel Metal", package: "motion-reel", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS])),
+                .product(name: "Motion", package: "motion"),
+                .product(name: "Motion Picture", package: "motion"),
+                .product(name: "Motion Encoding", package: "motion", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS])),
+                .product(name: "Picture", package: "picture"),
+                .product(name: "Picture PNG", package: "picture"),
+                .product(name: "Picture Store", package: "picture"),
+                .product(name: "Picture CPU", package: "picture"),
+                .product(name: "Picture Drawing", package: "picture"),
+                .product(name: "Picture Metal", package: "picture", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS])),
+                .product(name: "File Cache", package: "file-cache"),
+                .product(name: "Timeline", package: "timeline"),
+                .product(name: "Command", package: "arguments"),
+                .product(name: "Path", package: "path"),
+                .product(name: "File System", package: "file-system"),
+                .product(name: "Process", package: "process"),
+                .product(name: "Signal", package: "signal"),
+                .product(name: "Sound File", package: "sound"),
+                .product(name: "Shader Metal", package: "shader"),
+                .product(name: "Sound", package: "sound"),
+                .product(name: "Sound Decoding", package: "sound", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS])),
+                .product(name: "ITU-R BS 1770 Signal", package: "itu-r-bs-1770", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS])),
+            ]
+        ),
+        .testTarget(
+            name: "Film Tests",
+            dependencies: [
+                .target(name: "Film"),
+                .product(name: "Motion", package: "motion"),
+                .product(name: "Motion Reel", package: "motion-reel"),
+                .product(name: "Picture", package: "picture"),
+                .product(name: "Timeline", package: "timeline"),
+            ]
+        ),
+        .testTarget(
+            name: "Film Command Tests",
+            dependencies: [
+                .product(name: "Path", package: "path"),
+                .product(name: "Path Foundation Integration", package: "path"),
+                .product(name: "Motion", package: "motion"),
+                .product(name: "Motion Reel", package: "motion-reel"),
+                .target(name: "Film"),
+                .target(name: "Film Command"),
+                .product(name: "Motion Encoding", package: "motion"),
+                .product(name: "Picture", package: "picture"),
+                .product(name: "Command", package: "arguments"),
+                .product(name: "Signal", package: "signal"),
+                .product(name: "Sound File", package: "sound"),
+                .product(name: "File System", package: "file-system"),
+            ]
+        ),
+    ],
+    swiftLanguageModes: [.v6]
+)
+
+for target in package.targets where ![.system, .binary, .plugin, .macro].contains(target.type) {
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .strictMemorySafety(),
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableExperimentalFeature("Lifetimes"),
+            .treatAllWarnings(as: .error),
+        ]
+}
