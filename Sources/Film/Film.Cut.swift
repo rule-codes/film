@@ -32,6 +32,10 @@ extension Film {
         /// ducks.
         public var ducked: (@Sendable () throws -> (open: Signal<Float>, ducked: Signal<Float>))?
 
+        /// Lines only the film's maker can measure of its sound as it is heard, the mix given: a review writes
+        /// them after its own, and a mix beside its sound; nil where there are none.
+        public var measures: (@Sendable (Signal<Float>) async throws -> [Swift.String])?
+
         public init(
             _ format: Motion.Format,
             over ground: Picture::Picture.Color = .black,
@@ -39,7 +43,8 @@ extension Film {
             layers: Timeline.Stack<Drawing> = Timeline.Stack(),
             proofs: Proofs = Proofs(),
             sound: (@Sendable () throws -> Signal<Float>)? = nil,
-            ducked: (@Sendable () throws -> (open: Signal<Float>, ducked: Signal<Float>))? = nil
+            ducked: (@Sendable () throws -> (open: Signal<Float>, ducked: Signal<Float>))? = nil,
+            measures: (@Sendable (Signal<Float>) async throws -> [Swift.String])? = nil
         ) {
             self.format = format
             self.ground = ground
@@ -48,6 +53,7 @@ extension Film {
             self.proofs = proofs
             self.sound = sound
             self.ducked = ducked
+            self.measures = measures
         }
     }
 }

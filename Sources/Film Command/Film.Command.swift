@@ -170,7 +170,7 @@
                 return written
 
             case .mix:
-                return [try mixed(film, of: whole, keys, to: output + "/" + label + ".wav")]
+                return try await mixed(film, of: whole, keys, to: output + "/" + label)
 
             case .take:
                 return try await takes(of: reel, request, keeping: store, drawing: answer)
@@ -276,7 +276,10 @@
             }
         }
 
-        static func mixed<Key>(_ film: Film.Cut<Key>, of reel: Motion.Reel<Key>, _ keys: [Key]?, to file: Swift.String) throws(Error) -> Swift.String {
+        /// The film's sound written as `<name>.wav`, and the lines its maker measures of it as `<name>.txt` where
+        /// the film has some.
+        static func mixed<Key>(_ film: Film.Cut<Key>, of reel: Motion.Reel<Key>, _ keys: [Key]?, to name: Swift.String) async throws(Error) -> [Swift.String] {
+            let file = name + ".wav"
             guard let sound = film.sound else { throw .silent }
             let whole: Signal<Float>
             do {
@@ -307,7 +310,15 @@
             } catch {
                 throw .wave(error)
             }
-            return file
+            guard let measures = film.measures else { return [file] }
+            let lines: [Swift.String]
+            do {
+                lines = try await measures(heard)
+            } catch {
+                throw .sound(error)
+            }
+            try write((lines.joined(separator: "\n") + "\n").utf8.map { Byte(bitPattern: $0) }, to: name + ".txt")
+            return [file, name + ".txt"]
         }
 
         /// The answer a request draws every frame through, one value for the whole run so that what it keeps is
@@ -506,7 +517,7 @@
                     written.append(file)
                 }
 
-                lines += try heard(film, movie: movie, picture: decoding.inspection.duration)
+                lines += try await heard(film, movie: movie, picture: decoding.inspection.duration)
                 let file = output + "/review.txt"
                 try write((lines.joined(separator: "\n") + "\n").utf8.map { Byte(bitPattern: $0) }, to: file)
                 written.append(file)
@@ -553,7 +564,7 @@
 
             /// The mix's lines of a review: its integrated loudness and true peak, its length against the picture's, how
             /// far the nearest onset lies from each of the film's cuts, and how deep the music gives way under the voice.
-            static func heard<Key>(_ film: Film.Cut<Key>, movie: Path, picture: Rational) throws(Error) -> [Swift.String] {
+            static func heard<Key>(_ film: Film.Cut<Key>, movie: Path, picture: Rational) async throws(Error) -> [Swift.String] {
                 let rate: Rate
                 do throws(Rate.Error) {
                     rate = try Rate(Integer(48_000))
@@ -615,6 +626,13 @@
                     let deepest = depths.max() ?? 0
                     let typical = depths.sorted().dropFirst(depths.count / 2).first ?? 0
                     lines.append("ducking\t\(Self.decimals(typical, 1)) LU typical, \(Self.decimals(deepest, 1)) LU deepest")
+                }
+                if let measures = film.measures {
+                    do {
+                        lines += try await measures(mix)
+                    } catch {
+                        throw .sound(error)
+                    }
                 }
                 return lines
             }
