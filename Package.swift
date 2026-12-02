@@ -19,8 +19,7 @@ let package = Package(
         .trait(name: "Command", description: "Film Command: a film's proofs, sound, movie and review written from the command line")
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/motion", branch: "main", traits: ["Encoding", "File", "Picture"]),
-        .package(url: "https://github.com/rule-codes/motion-reel", branch: "main", traits: ["Metal"]),
+        .package(url: "https://github.com/rule-codes/motion", branch: "main", traits: ["Encoding", "File", "Picture", "Timeline"]),
         .package(url: "https://github.com/rule-codes/picture", branch: "main", traits: ["CPU", "Coder", "Drawing", "Metal", "PNG", "Store"]),
         .package(url: "https://github.com/rule-codes/sound", branch: "main", traits: ["File", "Decoding"]),
         .package(url: "https://github.com/rule-codes/itu-r-bs-1770", branch: "main", traits: ["Signal"]),
@@ -38,7 +37,7 @@ let package = Package(
             name: "Film",
             dependencies: [
                 .product(name: "Motion", package: "motion"),
-                .product(name: "Motion Reel", package: "motion-reel"),
+                .product(name: "Motion Reel", package: "motion"),
                 .product(name: "Picture", package: "picture"),
                 .product(name: "Signal", package: "signal"),
                 .product(name: "Timeline", package: "timeline"),
@@ -48,8 +47,8 @@ let package = Package(
             name: "Film Command",
             dependencies: [
                 .target(name: "Film"),
-                .product(name: "Motion Reel", package: "motion-reel"),
-                .product(name: "Motion Reel Metal", package: "motion-reel", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS])),
+                .product(name: "Motion Reel", package: "motion"),
+                .product(name: "Motion Reel Metal", package: "motion", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS])),
                 .product(name: "Motion", package: "motion"),
                 .product(name: "Motion Picture", package: "motion"),
                 .product(name: "Motion Encoding", package: "motion", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS])),
@@ -78,7 +77,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Film"),
                 .product(name: "Motion", package: "motion"),
-                .product(name: "Motion Reel", package: "motion-reel"),
+                .product(name: "Motion Reel", package: "motion"),
                 .product(name: "Picture", package: "picture"),
                 .product(name: "Timeline", package: "timeline"),
             ]
@@ -89,7 +88,7 @@ let package = Package(
                 .product(name: "Path", package: "path"),
                 .product(name: "Path Foundation Integration", package: "path"),
                 .product(name: "Motion", package: "motion"),
-                .product(name: "Motion Reel", package: "motion-reel"),
+                .product(name: "Motion Reel", package: "motion"),
                 .target(name: "Film"),
                 .target(name: "Film Command"),
                 .product(name: "Motion Encoding", package: "motion"),
