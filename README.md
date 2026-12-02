@@ -1,7 +1,5 @@
 # film
 
-Private until the film packages are shown together.
-
 Use this package for what every film drawn from code is, whichever grammar lays it: a picture and a sound on one clock. `Film.Protocol` is a film at a `Motion.Format`; it has no tempo, since a film laid on its recording has none. `Film.Cut` is a film laid in time: its parts and the layers over them as two `Timeline.Stack`s of swift-timeline, its ground, its proofs and its sound, with the step from it to swift-motion-reel's `Motion.Reel` and the instants of its cuts. `Film Command`, behind the `Command` trait, gives a film's executable its command line in one call. The package has no default traits; it asks swift-motion for its `Encoding`, `File` and `Picture` traits and swift-motion-reel for its `Metal` trait. The grammars that lay a film, a told story and a montage cut on a tempo, are swift-story's and swift-montage's.
 
 ## Laws
