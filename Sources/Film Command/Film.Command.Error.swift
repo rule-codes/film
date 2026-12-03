@@ -4,6 +4,7 @@
     public import File_System
     public import Motion
     #if canImport(AVFoundation)
+        public import ITU_R_BS_1770_Signal
         public import Motion_Encoding
     #endif
     public import Motion_Picture
@@ -47,8 +48,19 @@
             /// The film has no sound to mix.
             case silent
 
-            /// The film's sound could not be made, and why.
-            case sound(any Swift.Error)
+            /// The film's maker could not make its sound, the music under the voice, or the lines it measures.
+            case sound(Film.Failure)
+
+            /// The rate a review measures the mix at is not a rate.
+            case rate(Rate.Error)
+
+            /// A channel of the mix a review measures could not be taken out of it.
+            case channel(Signal<Float>.Error)
+
+            #if canImport(AVFoundation)
+                /// The loudness of the mix a review measures could not be measured.
+                case loudness(ITU.R.BS.`1770`.Error)
+            #endif
 
             /// The sound mixed could not be cut to the parts asked for.
             case cut(Signal<Float>.Error)

@@ -282,7 +282,7 @@
             let file = name + ".wav"
             guard let sound = film.sound else { throw .silent }
             let whole: Signal<Float>
-            do {
+            do throws(Film.Failure) {
                 whole = try sound()
             } catch {
                 throw .sound(error)
@@ -312,7 +312,7 @@
             }
             guard let measures = film.measures else { return [file] }
             let lines: [Swift.String]
-            do {
+            do throws(Film.Failure) {
                 lines = try await measures(heard)
             } catch {
                 throw .sound(error)
@@ -569,7 +569,7 @@
                 do throws(Rate.Error) {
                     rate = try Rate(Integer(48_000))
                 } catch {
-                    throw .sound(error)
+                    throw .rate(error)
                 }
                 let mix: Signal<Float>
                 do throws(Sound.Decoding.Error) {
@@ -581,7 +581,7 @@
                 do throws(ITU.R.BS.`1770`.Error) {
                     programme = try ITU.R.BS.`1770`.Programme(mix)
                 } catch {
-                    throw .sound(error)
+                    throw .loudness(error)
                 }
                 let frequency = rate.frequency.approximation(as: Double.self)
                 let seconds = Double(Int(bitPattern: mix.count)) / frequency
@@ -594,7 +594,7 @@
                 do throws(Signal<Float>.Error) {
                     first = try Signal<Float>(rate: rate, channels: [mix.channel(.zero)])
                 } catch {
-                    throw .sound(error)
+                    throw .channel(error)
                 }
                 let levels = first.levels(every: Cardinal(rate.nearest(to: 0.01).clamped(UInt.self)))
                 let reach = levels.rate.start(of: Integer(10))
@@ -605,7 +605,7 @@
                 }
                 if let ducked = film.ducked {
                     let made: (open: Signal<Float>, ducked: Signal<Float>)
-                    do {
+                    do throws(Film.Failure) {
                         made = try ducked()
                     } catch {
                         throw .sound(error)
@@ -616,7 +616,7 @@
                         open = try ITU.R.BS.`1770`.Programme(made.open)
                         under = try ITU.R.BS.`1770`.Programme(made.ducked)
                     } catch {
-                        throw .sound(error)
+                        throw .loudness(error)
                     }
                     let depths = zip(open.momentary, under.momentary).compactMap { pair -> Double? in
                         guard pair.0.isFinite, pair.1.isFinite else { return nil }
@@ -628,7 +628,7 @@
                     lines.append("ducking\t\(Self.decimals(typical, 1)) LU typical, \(Self.decimals(deepest, 1)) LU deepest")
                 }
                 if let measures = film.measures {
-                    do {
+                    do throws(Film.Failure) {
                         lines += try await measures(mix)
                     } catch {
                         throw .sound(error)

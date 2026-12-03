@@ -26,15 +26,15 @@ extension Film {
         public var proofs: Proofs
 
         /// The film's sound from its first frame to its last, made when it is asked for; nil for a silent film.
-        public var sound: (@Sendable () throws -> Signal<Float>)?
+        public var sound: (@Sendable () throws(Film.Failure) -> Signal<Float>)?
 
         /// The music before and after it gives way under the voice, made when a review asks; nil where nothing
         /// ducks.
-        public var ducked: (@Sendable () throws -> (open: Signal<Float>, ducked: Signal<Float>))?
+        public var ducked: (@Sendable () throws(Film.Failure) -> (open: Signal<Float>, ducked: Signal<Float>))?
 
         /// Lines only the film's maker can measure of its sound as it is heard, the mix given: a review writes
         /// them after its own, and a mix beside its sound; nil where there are none.
-        public var measures: (@Sendable (Signal<Float>) async throws -> [Swift.String])?
+        public var measures: (@Sendable (Signal<Float>) async throws(Film.Failure) -> [Swift.String])?
 
         public init(
             _ format: Motion.Format,
@@ -42,9 +42,9 @@ extension Film {
             parts: Timeline.Stack<Drawing>,
             layers: Timeline.Stack<Drawing> = Timeline.Stack(),
             proofs: Proofs = Proofs(),
-            sound: (@Sendable () throws -> Signal<Float>)? = nil,
-            ducked: (@Sendable () throws -> (open: Signal<Float>, ducked: Signal<Float>))? = nil,
-            measures: (@Sendable (Signal<Float>) async throws -> [Swift.String])? = nil
+            sound: (@Sendable () throws(Film.Failure) -> Signal<Float>)? = nil,
+            ducked: (@Sendable () throws(Film.Failure) -> (open: Signal<Float>, ducked: Signal<Float>))? = nil,
+            measures: (@Sendable (Signal<Float>) async throws(Film.Failure) -> [Swift.String])? = nil
         ) {
             self.format = format
             self.ground = ground

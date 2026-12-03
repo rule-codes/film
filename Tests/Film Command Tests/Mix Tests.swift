@@ -19,7 +19,15 @@
             let rate = try Rate(300)
             let ticks = (0..<50).map { Float($0) / 100 }
             var film = Film.Cut(Motion.Format(width: 4, height: 4, rate: .thirty), parts: Timeline.Stack(parts))
-            if sounding { film.sound = { try Signal(rate: rate, channels: [ticks]) } }
+            if sounding {
+                film.sound = { () throws(Film.Failure) in
+                    do throws(Signal<Float>.Error) {
+                        return try Signal(rate: rate, channels: [ticks])
+                    } catch {
+                        throw Film.Failure(error)
+                    }
+                }
+            }
             return film
         }
 
