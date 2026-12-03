@@ -117,102 +117,102 @@
         }
     }
 
-    extension Film.Command.Request: Command_Primitive::Command.`Protocol` {
-        public static var configuration: Command_Primitive::Command.Configuration {
-            Command_Primitive::Command.Configuration(
+    extension Film.Command.Request: Command::Command.`Protocol` {
+        public static var configuration: Command::Command.Configuration {
+            Command::Command.Configuration(
                 name: "reel",
                 abstract: "Writes proofs of a reel: contact sheets and stills, every frame, its sound, or a movie."
             )
         }
 
-        public static var schema: Command_Primitive::Command.Schema.Definition<Self> {
-            Command_Primitive::Command.Schema.Definition<Self> {
-                Command_Primitive::Command.Positional(
+        public static var schema: Command::Command.Schema.Definition<Self> {
+            Command::Command.Schema.Definition<Self> {
+                Command::Command.Positional(
                     \.action,
                     name: "action",
                     help: .init(abstract: "sheet, frames, take or mix, and where AVFoundation is, movie, compare or review."),
                     transform: Self.action
                 )
-                Command_Primitive::Command.Positional(
+                Command::Command.Positional(
                     \.output,
                     name: "output",
                     help: .init(abstract: "The directory written into."),
                     transform: Self.path
                 )
-                Command_Primitive::Command.Option.Many(
+                Command::Command.Option.Many(
                     \.parts,
                     name: .long(.literal("part")),
                     help: .init(abstract: "The parts whose frames are written, in this order; commas may join several. For take: each of these the reel has.")
                 )
-                Command_Primitive::Command.Option(
+                Command::Command.Option(
                     \.at,
                     name: .long(.literal("at")),
                     help: .init(abstract: "For sheet: the frames of one sheet; for movie: the frames it is made of. Commas between frames, a hyphen for a run of them: 0,15,120-210."),
                     transform: Self.frames
                 )
-                Command_Primitive::Command.Option(
+                Command::Command.Option(
                     \.stills,
                     name: .long(.literal("stills")),
                     help: .init(abstract: "For sheet: the frames written at full size, with commas between."),
                     transform: Self.frames
                 )
-                Command_Primitive::Command.Option(
+                Command::Command.Option(
                     \.columns,
                     name: .long(.literal("columns")),
                     help: .init(abstract: "For sheet with --at: how many frames to a row.", defaults: "5"),
                     transform: Self.count
                 )
-                Command_Primitive::Command.Option(
+                Command::Command.Option(
                     \.reference,
                     name: .long(.literal("reference")),
                     help: .init(abstract: "For compare: the movie the reel is set beside; for review: the finished movie."),
                     transform: Self.optionalPath
                 )
-                Command_Primitive::Command.Option(
+                Command::Command.Option(
                     \.step,
                     name: .long(.literal("step")),
                     help: .init(abstract: "For compare: seconds from one pair to the next.", defaults: "0.5"),
                     transform: Self.seconds
                 )
-                Command_Primitive::Command.Option(
+                Command::Command.Option(
                     \.pairs,
                     name: .long(.literal("pairs")),
                     help: .init(abstract: "For compare: pairs to a sheet.", defaults: "10"),
                     transform: Self.count
                 )
-                Command_Primitive::Command.Option(
+                Command::Command.Option(
                     \.width,
                     name: .long(.literal("width")),
                     help: .init(abstract: "For compare: a frame's width on a sheet, in pixels.", defaults: "480"),
                     transform: Self.count
                 )
-                Command_Primitive::Command.Option(
+                Command::Command.Option(
                     \.font,
                     name: .long(.literal("font")),
                     help: .init(abstract: "For compare: a TrueType or OpenType font file the instants are written in; without it, no labels."),
                     transform: Self.optionalPath
                 )
-                Command_Primitive::Command.Option.Many(
+                Command::Command.Option.Many(
                     \.proofs,
                     name: .long(.literal("proof")),
                     help: .init(abstract: "For sheet: the proofs of the whole reel to write; commas may join several.")
                 )
-                Command_Primitive::Command.Option.Many(
+                Command::Command.Option.Many(
                     \.layers,
                     name: .long(.literal("layer")),
                     help: .init(abstract: "The layers to draw, by key, and no other; commas may join several.")
                 )
-                Command_Primitive::Command.Flag(
+                Command::Command.Flag(
                     \.bare,
                     name: .long(.literal("bare")),
                     help: .init(abstract: "Draw the reel without any layer.")
                 )
-                Command_Primitive::Command.Option.Many(
+                Command::Command.Option.Many(
                     \.settings,
                     name: .long(.literal("set")),
                     help: .init(abstract: "A value for the film's maker, as <name>=<value>; may be given more than once.")
                 )
-                Command_Primitive::Command.Option(
+                Command::Command.Option(
                     \.cache,
                     name: .long(.literal("cache")),
                     help: .init(
@@ -220,58 +220,58 @@
                     ),
                     transform: Self.optionalPath
                 )
-                Command_Primitive::Command.Flag(
+                Command::Command.Flag(
                     \.uncached,
                     name: .long(.literal("no-cache")),
                     help: .init(abstract: "Draw every frame and keep none, as for timing the drawing itself.")
                 )
-                Command_Primitive::Command.Flag(
+                Command::Command.Flag(
                     \.gpu,
                     name: .long(.literal("gpu")),
                     help: .init(abstract: "Draw frames on the GPU through Metal where the machine has one; what it cannot draw yet is drawn on the CPU, and each kind is named once.")
                 )
-                Command_Primitive::Command.Flag(
+                Command::Command.Flag(
                     \.times,
                     name: .long(.literal("kernel-times")),
                     help: .init(abstract: "With --gpu: run each kernel alone and write how long the GPU spent in each, as kernel-times.tsv; slower than drawing for a film.")
                 )
-                Command_Primitive::Command.Option(
+                Command::Command.Option(
                     \.scale,
                     name: .long(.literal("scale")),
                     help: .init(abstract: "Draw the reel this many times its size, such as 0.5 for a draft.", defaults: "1"),
                     transform: Self.factor
                 )
-                Command_Primitive::Command.Option(
+                Command::Command.Option(
                     \.every,
                     name: .long(.literal("every")),
                     help: .init(abstract: "For movie and take: draw one frame in this many and hold it until the next, such as 6 for a draft.", defaults: "1"),
                     transform: Self.count
                 )
-                Command_Primitive::Command.Option(
+                Command::Command.Option(
                     \.sound,
                     name: .long(.literal("sound")),
                     help: .init(abstract: "For movie: a sound file laid under the movie as it is written, cut where the movie ends."),
                     transform: Self.optionalPath
                 )
-                Command_Primitive::Command.Option(
+                Command::Command.Option(
                     \.offset,
                     name: .long(.literal("offset")),
                     help: .init(abstract: "For movie with --sound: seconds into the sound where it starts.", defaults: "0"),
                     transform: Self.seconds
                 )
-                Command_Primitive::Command.Option(
+                Command::Command.Option(
                     \.gain,
                     name: .long(.literal("gain")),
                     help: .init(abstract: "For movie with --sound: the sound's level as a multiple of its own.", defaults: "1"),
                     transform: Self.gain
                 )
-                Command_Primitive::Command.Option(
+                Command::Command.Option(
                     \.rise,
                     name: .long(.literal("fade-in")),
                     help: .init(abstract: "For movie with --sound: seconds the sound takes to rise from silence.", defaults: "0"),
                     transform: Self.seconds
                 )
-                Command_Primitive::Command.Option(
+                Command::Command.Option(
                     \.fall,
                     name: .long(.literal("fade-out")),
                     help: .init(abstract: "For movie with --sound: seconds the sound takes to fall to silence at its end.", defaults: "0"),
@@ -282,7 +282,7 @@
 
         /// Parts, proofs and layers joined by commas count as given one by one, a setting needs its `=`,
         /// compare needs a reference, and a sound is for movie alone.
-        public mutating func validate() throws(Command_Primitive::Command.Error) {
+        public mutating func validate() throws(Command::Command.Error) {
             parts = parts.flatMap { $0.split(separator: ",").map(Swift.String.init) }
             proofs = proofs.flatMap { $0.split(separator: ",").map(Swift.String.init) }
             layers = layers.flatMap { $0.split(separator: ",").map(Swift.String.init) }
@@ -301,7 +301,7 @@
         }
 
         /// A request is read and not run: `Film.Command.run(_:_:)` acts on it with a cut.
-        public mutating func run() async throws(Command_Primitive::Command.Error) {}
+        public mutating func run() async throws(Command::Command.Error) {}
     }
 
     extension Film.Command.Request {
@@ -311,23 +311,23 @@
         }
 
         /// A request read from a command line's arguments, without the executable's name.
-        public static func parse(_ arguments: [Swift.String]) throws(Command_Primitive::Command.Error) -> Self {
-            try Command_Primitive::Command.parse(Self.self, from: arguments, initial: Self())
+        public static func parse(_ arguments: [Swift.String]) throws(Command::Command.Error) -> Self {
+            try Command::Command.parse(Self.self, from: arguments, initial: Self())
         }
 
         /// The help a command prints when asked with `--help`.
         public static var help: Swift.String {
             var text = ""
-            Command_Primitive::Command.Help<Self>().serialize(schema, into: &text)
+            Command::Command.Help<Self>().serialize(schema, into: &text)
             return text
         }
 
-        @Sendable static func action(_ text: Swift.String) throws(Command_Primitive::Command.Error) -> Film.Command.Action {
+        @Sendable static func action(_ text: Swift.String) throws(Command::Command.Error) -> Film.Command.Action {
             guard let action = Film.Command.Action(rawValue: text) else { throw .validationFailed(reason: "no action \(text)") }
             return action
         }
 
-        @Sendable static func frames(_ text: Swift.String) throws(Command_Primitive::Command.Error) -> [Ordinal] {
+        @Sendable static func frames(_ text: Swift.String) throws(Command::Command.Error) -> [Ordinal] {
             var frames: [Ordinal] = []
             for item in text.split(separator: ",") {
                 let ends = item.split(separator: "-", omittingEmptySubsequences: false)
@@ -341,28 +341,28 @@
 
         /// Seconds written as a whole number, a decimal or a fraction, never below zero, as `Rational.init?(_:)`
         /// reads them: `1`, `0.5`, `1001/30000`.
-        @Sendable static func seconds(_ text: Swift.String) throws(Command_Primitive::Command.Error) -> Rational {
+        @Sendable static func seconds(_ text: Swift.String) throws(Command::Command.Error) -> Rational {
             guard let seconds = Rational(text), seconds >= .zero else { throw .validationFailed(reason: "no seconds \(text)") }
             return seconds
         }
 
         /// A scale: a decimal number above zero, such as `0.5`.
-        @Sendable static func factor(_ text: Swift.String) throws(Command_Primitive::Command.Error) -> Double {
+        @Sendable static func factor(_ text: Swift.String) throws(Command::Command.Error) -> Double {
             guard let factor = Double(text), factor > 0, factor.isFinite else { throw .validationFailed(reason: "no scale \(text)") }
             return factor
         }
 
-        @Sendable static func gain(_ text: Swift.String) throws(Command_Primitive::Command.Error) -> Signal<Float>.Gain {
+        @Sendable static func gain(_ text: Swift.String) throws(Command::Command.Error) -> Signal<Float>.Gain {
             guard let gain = Float(text), gain.isFinite, gain >= 0 else { throw .validationFailed(reason: "no gain \(text)") }
             return Signal<Float>.Gain(gain)
         }
 
-        @Sendable static func count(_ text: Swift.String) throws(Command_Primitive::Command.Error) -> Cardinal {
+        @Sendable static func count(_ text: Swift.String) throws(Command::Command.Error) -> Cardinal {
             guard let count = UInt(text), count > 0 else { throw .validationFailed(reason: "no count \(text)") }
             return Cardinal(count)
         }
 
-        @Sendable static func path(_ text: Swift.String) throws(Command_Primitive::Command.Error) -> Path {
+        @Sendable static func path(_ text: Swift.String) throws(Command::Command.Error) -> Path {
             do throws(Path.Error) {
                 return try Path(validating: text)
             } catch {
@@ -370,7 +370,7 @@
             }
         }
 
-        @Sendable static func optionalPath(_ text: Swift.String) throws(Command_Primitive::Command.Error) -> Path? {
+        @Sendable static func optionalPath(_ text: Swift.String) throws(Command::Command.Error) -> Path? {
             try path(text)
         }
     }

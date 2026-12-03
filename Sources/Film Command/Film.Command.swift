@@ -61,15 +61,15 @@
             _ film: (Request) async throws(Failure) -> Film.Cut<Key>
         ) async -> Never {
             let request: Request
-            do throws(Command_Primitive::Command.Error) {
+            do throws(Command::Command.Error) {
                 request = try Request.parse(arguments ?? Array(CommandLine.arguments.dropFirst()))
             } catch {
                 if case .helpRequested = error {
                     print(Request.help, terminator: "")
                 } else {
-                    print(Command_Primitive::Command.Diagnostic.message(for: error))
+                    print(Command::Command.Diagnostic.message(for: error))
                 }
-                Process.Exit.normal(Command_Primitive::Command.Diagnostic.exitCode(for: error))
+                Process.Exit.normal(Command::Command.Diagnostic.exitCode(for: error))
             }
             let made: Film.Cut<Key>
             do throws(Failure) {

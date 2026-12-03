@@ -17,7 +17,7 @@
         /// Why a command wrote nothing more.
         public enum Error: Swift.Error, Sendable {
             /// The arguments could not be read.
-            case arguments(Command_Primitive::Command.Error)
+            case arguments(Command::Command.Error)
 
             /// The reel has no part of that name.
             case part(Swift.String)
