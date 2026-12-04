@@ -19,7 +19,7 @@ let package = Package(
         .trait(name: "Command", description: "Film Command: a film's proofs, sound, movie and review written from the command line")
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/motion", branch: "main", traits: ["Encoding", "File", "Picture", "Timeline"]),
+        .package(url: "https://github.com/rule-codes/motion", branch: "main", traits: ["Encoding", "File", "Metal", "Picture", "Timeline"]),
         .package(url: "https://github.com/rule-codes/picture", branch: "main", traits: ["CPU", "Coder", "Drawing", "Metal", "PNG", "Store"]),
         .package(url: "https://github.com/rule-codes/sound", branch: "main", traits: ["File", "Decoding"]),
         .package(url: "https://github.com/rule-codes/itu-r-bs-1770", branch: "main", traits: ["Signal"]),
