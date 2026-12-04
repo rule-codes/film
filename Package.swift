@@ -93,6 +93,7 @@ let package = Package(
                 .target(name: "Film Command"),
                 .product(name: "Motion Encoding", package: "motion"),
                 .product(name: "Picture", package: "picture"),
+                .product(name: "Picture Metal", package: "picture", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS])),
                 .product(name: "Command", package: "command"),
                 .product(name: "Signal", package: "signal"),
                 .product(name: "Sound File", package: "sound"),

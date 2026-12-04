@@ -9,6 +9,9 @@
     import Foundation
     import Motion_Reel
     import Picture
+    #if canImport(Metal)
+        import Picture_Metal
+    #endif
     import Signal
     import Testing
 
@@ -111,7 +114,16 @@
             #expect(try await Self.decoded(whole[0]).count == 4)
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a run on the GPU keeps its frames apart from the CPU's in one cache, and a warm one writes what a cold one wrote`() async throws {
+        /// Whether the GPU draws here: a hosted runner's virtual GPU compiles none of picture's kernels.
+        static var drawsOnTheGPU: Bool {
+            #if canImport(Metal)
+                Picture::Picture.Drawing.metal() != nil
+            #else
+                false
+            #endif
+        }
+
+        @Test(.enabled(if: `Command Tests`.drawsOnTheGPU, "the GPU draws"), .timeLimit(.minutes(1))) func `a run on the GPU keeps its frames apart from the CPU's in one cache, and a warm one writes what a cold one wrote`() async throws {
             let directory = Self.directory()
             let cache = directory + "/cache"
             func entries() throws -> Int {
