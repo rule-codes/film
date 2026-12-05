@@ -24,7 +24,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/sound", branch: "main", traits: ["File", "Path"]),
         .package(url: "https://github.com/rule-codes/itu-r-bs-1770", branch: "main", traits: ["Signal"]),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
-        .package(url: "https://github.com/rule-codes/shader", branch: "main"),
+        .package(url: "https://github.com/rule-codes/shader", branch: "main", traits: ["Cardinal"]),
         .package(url: "https://github.com/rule-codes/signal", branch: "main"),
         .package(url: "https://github.com/rule-codes/timeline", branch: "main"),
         .package(url: "https://github.com/rule-codes/command", branch: "main"),
