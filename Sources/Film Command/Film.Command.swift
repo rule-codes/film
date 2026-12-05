@@ -26,7 +26,7 @@
         import ITU_R_BS_1770_Signal
         import Motion_Encoding
         import Raster
-        import Sound_Decoding
+        import Sound_AVFoundation
     #endif
     #if canImport(Metal) && canImport(AVFoundation)
         import Motion_Reel_Metal
@@ -69,7 +69,7 @@
                 } else {
                     print(Command::Command.Diagnostic.message(for: error))
                 }
-                Process.Exit.normal(Command::Command.Diagnostic.exitCode(for: error))
+                Process.Exit.normal(Command::Command.Diagnostic.exit(for: error).code)
             }
             let made: Film.Cut<Key>
             do throws(Failure) {
@@ -204,7 +204,7 @@
                     let file = output + "/" + label + ".mp4"
                     let movie = try path(file)
                     do throws(File.System.Delete.Error) {
-                        try File(movie).delete.ifExists()
+                        try File(movie).delete.existing()
                     } catch {
                         throw .delete(error)
                     }
@@ -757,7 +757,7 @@
         /// Removes a file about to be written again, if it is there.
         static func replace(_ written: Path) throws(Error) {
             do throws(File.System.Delete.Error) {
-                try File(written).delete.ifExists()
+                try File(written).delete.existing()
             } catch {
                 throw .delete(error)
             }

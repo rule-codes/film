@@ -19,9 +19,9 @@ let package = Package(
         .trait(name: "Command", description: "Film Command: a film's proofs, sound, movie and review written from the command line")
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/motion", branch: "main", traits: ["Encoding", "File", "Metal", "Picture", "Timeline"]),
+        .package(url: "https://github.com/rule-codes/motion", branch: "main", traits: ["Encoding", "FileSystem", "Metal", "Picture", "Timeline"]),
         .package(url: "https://github.com/rule-codes/picture", branch: "main", traits: ["CPU", "Coder", "Drawing", "Metal", "PNG", "Store"]),
-        .package(url: "https://github.com/rule-codes/sound", branch: "main", traits: ["File", "Decoding"]),
+        .package(url: "https://github.com/rule-codes/sound", branch: "main", traits: ["File", "Path"]),
         .package(url: "https://github.com/rule-codes/itu-r-bs-1770", branch: "main", traits: ["Signal"]),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
         .package(url: "https://github.com/rule-codes/shader", branch: "main"),
@@ -68,7 +68,7 @@ let package = Package(
                 .product(name: "Sound File", package: "sound"),
                 .product(name: "Shader Metal", package: "shader"),
                 .product(name: "Sound", package: "sound"),
-                .product(name: "Sound Decoding", package: "sound", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS])),
+                .product(name: "Sound AVFoundation", package: "sound", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS])),
                 .product(name: "ITU-R BS 1770 Signal", package: "itu-r-bs-1770", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS])),
             ]
         ),
