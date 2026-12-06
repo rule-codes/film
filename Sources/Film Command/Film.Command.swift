@@ -24,7 +24,7 @@
     #if canImport(AVFoundation)
         import Byte
         import ITU_R_BS_1770_Signal
-        import Motion_Encoding
+        import Motion_AVFoundation
         import Raster
         import Sound_AVFoundation
     #endif

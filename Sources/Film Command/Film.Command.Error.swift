@@ -5,7 +5,7 @@
     public import Motion
     #if canImport(AVFoundation)
         public import ITU_R_BS_1770_Signal
-        public import Motion_Encoding
+        public import Motion_AVFoundation
     #endif
     public import Motion_Picture
     public import Motion_Reel

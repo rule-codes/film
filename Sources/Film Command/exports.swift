@@ -5,6 +5,6 @@
     @_exported public import Picture
     @_exported public import Timeline
     #if canImport(AVFoundation)
-        @_exported public import Motion_Encoding
+        @_exported public import Motion_AVFoundation
     #endif
 #endif
