@@ -123,7 +123,8 @@
             #endif
         }
 
-        @Test(.enabled(if: `Command Tests`.drawsOnTheGPU, "the GPU draws"), .timeLimit(.minutes(1))) func `a run on the GPU keeps its frames apart from the CPU's in one cache, and a warm one writes what a cold one wrote`() async throws {
+        @Test(.enabled(if: `Command Tests`.drawsOnTheGPU, "the GPU draws"), .timeLimit(.minutes(1)))
+        func `a run on the GPU keeps its frames apart from the CPU's in one cache, and a warm one writes what a cold one wrote`() async throws {
             let directory = Self.directory()
             let cache = directory + "/cache"
             func entries() throws -> Int {
