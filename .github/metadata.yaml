@@ -8,4 +8,4 @@ homepage: "https://rule.codes"
 readme:
   family: E
 platforms: apple
-layer: compositions
+class: composition
