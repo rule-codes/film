@@ -5,7 +5,6 @@
     import Picture_Drawing
 
     extension Film.Command {
-        /// The kinds of part an answer left to the CPU, each named once as it is first left.
         actor Fallbacks {
             var named: Set<Picture::Picture.Drawing.Fallback> = []
         }
@@ -18,7 +17,6 @@
             }
         }
 
-        /// An answer that names what it leaves.
         static func named(of answer: Picture::Picture.Drawing) -> Picture::Picture.Drawing {
             let fallbacks = Self()
             return Picture::Picture.Drawing(

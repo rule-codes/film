@@ -6,11 +6,6 @@
     public import Signal
 
     extension Film.Command {
-        /// What a command was asked to write: the action, the directory it writes into, the parts whose frames
-        /// it writes, and for sheets the frames chosen for one sheet and for stills, and how many to a row.
-        ///
-        /// Frames are counted among the frames of the chosen parts, played one after another: for one part, the
-        /// part's own frames; for none, the reel's.
         public struct Request: Sendable, Equatable {
             public var action: Action
             public var output: Path
@@ -18,45 +13,25 @@
             public var at: [Ordinal]
             public var stills: [Ordinal]
             public var columns: Cardinal
-            /// For compare: the movie the reel is set beside, on the left.
             public var reference: Path?
-            /// For compare: the time between one pair and the next.
             public var step: Rational
-            /// For compare: how many pairs to a sheet.
             public var pairs: Cardinal
-            /// For compare: a frame's width on a sheet; its height keeps the reference's shape.
             public var width: Cardinal
-            /// For compare: a font file the instants are written in, or nil for no labels.
             public var font: Path?
-            /// For sheet: the names of proofs of the whole reel to write.
             public var proofs: [Swift.String]
-            /// The keys of the layers to draw, by name; empty for every layer.
             public var layers: [Swift.String]
-            /// Whether to draw the reel without any layer.
             public var bare: Bool
-            /// Values for the maker of the film, each `<name>=<value>`.
             public var settings: [Swift.String]
-            /// A directory drawn frames are kept in and read back from, or nil for the machine's own store
-            /// (`Film.Command.store`).
             public var cache: Path?
-            /// Whether every frame is drawn and none kept, whatever `cache` says.
             public var uncached: Bool
-            /// Whether frames are drawn on the GPU through Metal, where the machine has one.
             public var gpu: Bool
-            /// With `gpu`: whether each kernel is run alone and its GPU time reported, slower than drawing for a film.
             public var times: Bool
-            /// How large the reel is drawn: 1 at its own size, 0.5 as a draft of half the width and height.
             public var scale: Double
-            /// For movie: one frame in this many is drawn and held until the next, counted from each part's first.
             public var every: Cardinal
-            /// For movie: a sound file laid under the movie as it is written, or nil for a silent movie.
             public var sound: Path?
-            /// For movie with a sound: where in the sound it starts.
             public var offset: Rational
             public var gain: Signal<Float>.Gain
-            /// For movie with a sound: how long it takes to rise from silence.
             public var rise: Rational
-            /// For movie with a sound: how long it takes to fall to silence at its end.
             public var fall: Rational
 
             public init(
@@ -280,8 +255,6 @@
             }
         }
 
-        /// Parts, proofs and layers joined by commas count as given one by one, a setting needs its `=`,
-        /// compare needs a reference, and a sound is for movie alone.
         public mutating func validate() throws(Command::Command.Error) {
             parts = parts.flatMap { $0.split(separator: ",").map(Swift.String.init) }
             proofs = proofs.flatMap { $0.split(separator: ",").map(Swift.String.init) }
@@ -300,22 +273,18 @@
             if times, !gpu { throw .validationFailed(reason: "--kernel-times is for --gpu") }
         }
 
-        /// A request is read and not run: `Film.Command.run(_:_:)` acts on it with a cut.
         public mutating func run() async throws(Command::Command.Error) {}
     }
 
     extension Film.Command.Request {
-        /// The value given for a name with `--set <name>=<value>`, the last one when given more than once, or nil.
         public func value(_ name: Swift.String) -> Swift.String? {
             settings.last { $0.hasPrefix(name + "=") }.map { Swift.String($0.dropFirst(name.count + 1)) }
         }
 
-        /// A request read from a command line's arguments, without the executable's name.
         public static func parse(_ arguments: [Swift.String]) throws(Command::Command.Error) -> Self {
             try Command::Command.parse(Self.self, from: arguments, initial: Self())
         }
 
-        /// The help a command prints when asked with `--help`.
         public static var help: Swift.String {
             var text = ""
             Command::Command.Help<Self>().serialize(schema, into: &text)
@@ -339,14 +308,11 @@
             return frames
         }
 
-        /// Seconds written as a whole number, a decimal or a fraction, never below zero, as `Rational.init?(_:)`
-        /// reads them: `1`, `0.5`, `1001/30000`.
         @Sendable static func seconds(_ text: Swift.String) throws(Command::Command.Error) -> Rational {
             guard let seconds = Rational(text), seconds >= .zero else { throw .validationFailed(reason: "no seconds \(text)") }
             return seconds
         }
 
-        /// A scale: a decimal number above zero, such as `0.5`.
         @Sendable static func factor(_ text: Swift.String) throws(Command::Command.Error) -> Double {
             guard let factor = Double(text), factor > 0, factor.isFinite else { throw .validationFailed(reason: "no scale \(text)") }
             return factor

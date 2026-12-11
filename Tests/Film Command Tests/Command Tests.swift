@@ -21,30 +21,24 @@
 
         typealias Cut = Film.Cut<Swift.String>
 
-        /// A part or layer over frames `frames` of the reel at thirty, drawing each frame with `picture`.
         static func laid(_ key: Swift.String, _ frames: Range<Int>, _ picture: @escaping @Sendable (Reel.Frame) -> Picture::Picture) -> Timeline.Layer<Cut.Drawing> {
             Timeline.Layer(Cut.Drawing(key) { picture }, over: Rate.thirty.start(of: Integer(frames.lowerBound))..<Rate.thirty.start(of: Integer(frames.upperBound)))
         }
 
-        /// A dot laid over the first two frames of the reel.
         static let dot = laid("dot", 0..<2) { _ in [square(10)] }
 
         static let opening = laid("opening", 0..<4) { frame in [square(Double(Int(bitPattern: frame.position)))] }
 
         static let ending = laid("ending", 4..<7) { _ in .empty }
 
-        /// A cut of these parts, with these layers and proofs, at the size of the smallest movie whose draft at half
-        /// size `Motion.Encoding` still writes.
         static func cut(_ parts: [Timeline.Layer<Cut.Drawing>] = [opening, ending], layers: [Timeline.Layer<Cut.Drawing>] = [dot], proofs: Cut.Proofs = Cut.Proofs()) -> Cut {
             Cut(Motion.Format(width: 32, height: 32, rate: .thirty), over: .white, parts: Timeline.Stack(parts), layers: Timeline.Stack(layers), proofs: proofs)
         }
 
         static let film = cut()
 
-        /// The film as a reel.
         static var reel: Reel { film.reel }
 
-        /// A black square four pixels on a side, one row down and `x` across.
         static func square(_ x: Double) -> Picture.Element {
             let corners: [Picture.Plane.Point<2>] = [.init([x, 1]), .init([x + 4, 1]), .init([x + 4, 5]), .init([x, 5])]
             let sides = zip(corners, corners.dropFirst() + corners.prefix(1)).map { start, end in
@@ -54,7 +48,6 @@
             return .shape(Picture.Shape(path, fill: .init(.solid(.black))))
         }
 
-        /// A directory of its own in the case's scratch directory, not made yet.
         static func directory() -> Swift.String {
             Scratch.path()
         }
@@ -63,7 +56,6 @@
             try Path(validating: text)
         }
 
-        /// Every file a run wrote, read back in the order written.
         static func contents(_ files: [Swift.String]) throws -> [[Byte]] {
             try files.map { try File(File.Path(validating: $0)).read.bytes() }
         }
@@ -95,8 +87,6 @@
             let again = try await Film.Command.run(Self.film, Request(.movie, output: try Self.path(directory + "/again"), uncached: true))
             let cold = try await Film.Command.run(Self.film, Request(.movie, output: try Self.path(directory + "/cold"), cache: try Self.path(cache)))
             let warm = try await Film.Command.run(Self.film, Request(.movie, output: try Self.path(directory + "/warm"), cache: try Self.path(cache)))
-            // AVFoundation's writer does not write the same bytes twice for the same frames, so a movie is held
-            // to its frames: two uncached runs differ in bytes as a warm run does.
             #expect(try Self.contents(again) != Self.contents(plain))
             #expect(try await Self.decoded(again[0]) == Self.decoded(plain[0]))
             #expect(try await Self.decoded(cold[0]) == Self.decoded(plain[0]))
@@ -114,7 +104,6 @@
             #expect(try await Self.decoded(whole[0]).count == 4)
         }
 
-        /// Whether the GPU draws here: a hosted runner's virtual GPU compiles none of picture's kernels.
         static var drawsOnTheGPU: Bool {
             #if canImport(Metal)
                 Picture::Picture.Drawing.metal() != nil
@@ -165,7 +154,6 @@
             #expect(try Self.contents(warm) == Self.contents(plain))
         }
 
-        /// Every frame of a movie, decoded.
         static func decoded(_ file: Swift.String) async throws -> [Raster<Pixel.BGRA>] {
             let box = Frames()
             _ = try await Motion.Encoding.read(URL(filePath: file).file) { _, raster in box.append(raster) }
@@ -332,7 +320,6 @@
             #expect(movie.height == 32)
         }
 
-        /// A second of silence at 48 kHz, written as AAC into `directory`.
         static func sound(in directory: Swift.String) throws -> Swift.String {
             let file = directory + "/sound.m4a"
             let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 2))

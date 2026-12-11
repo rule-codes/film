@@ -23,8 +23,6 @@ struct `Cut Tests` {
         Cut.Drawing(key) { { _ in .empty } }
     }
 
-    /// Three parts cut at 0, 0.1, 0.1 and 0.25 seconds: three frames, none, and four and a half, which snaps to
-    /// the frame boundary at 7.5 frames, the later of the two.
     static func cut() throws -> Cut {
         try Cut(
             format,

@@ -7,7 +7,6 @@
     import Testing
 
     @Suite(.scratch) struct `Mix Tests` {
-        /// Two parts of two and three frames at thirty, with a sound of ten ticks a frame that counts its ticks.
         static func film(sounding: Bool = true) throws -> Film.Cut<Swift.String> {
             let frames = Rate.thirty
             let parts = [("one", 0, 2), ("two", 2, 5)].map { key, from, to in

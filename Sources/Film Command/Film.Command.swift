@@ -33,29 +33,10 @@
     #endif
 
     extension Film {
-        /// A film's command line: the executable a film is written from calls `main(_:arguments:)` with its cut,
-        /// or `main(arguments:_:)` with a function that makes the cut from the request, and nothing else. It
-        /// reads the arguments, writes the files and the movie, and holds no drawing of its own.
-        ///
-        ///     reel sheet <output> [--part <key>...] [--proof <name>...] [--at <frames>] [--stills <frames>] [--columns <count>]
-        ///     reel frames <output> [--part <key>...]
-        ///     reel mix <output> [--part <key>...]
-        ///     reel take <output> [--part <key>...] [--every <frames>]
-        ///     reel movie <output> [--part <key>...] [--at <frames>] [--every <frames>] [--sound <file> [--offset <s>] [--gain <g>] [--fade-in <s>] [--fade-out <s>]]
-        ///     reel compare <output> --reference <movie> [--part <key>...] [--step <s>] [--pairs <count>] [--width <pixels>] [--font <file>]
-        ///
-        /// Every action also takes `--layer <key>...` to draw only those layers, `--bare` to draw none,
-        /// `--set <name>=<value>...` for the maker of the film, `--cache <directory>` to keep drawn frames there for
-        /// later runs rather than in the machine's own store, `--no-cache` to keep none and draw every frame,
-        /// `--gpu` to draw on the GPU through Metal, and `--scale <factor>` to draw the reel at a size, such as 0.5 for a draft. `movie` and `compare` need AVFoundation and exist
-        /// only where it does.
         public enum Command {}
     }
 
     extension Film.Command {
-        /// Reads the command line, writes what it asks for of the film, says how many files it wrote, and ends
-        /// the process: with 0 when it wrote them, 0 after printing the help it was asked for, the arguments'
-        /// own code when they could not be read, and 1 when the film could not be made or writing failed.
         public static func main<Key, Failure: Swift.Error>(
             arguments: [Swift.String]? = nil,
             _ film: (Request) async throws(Failure) -> Film.Cut<Key>
@@ -90,30 +71,10 @@
             }
         }
 
-        /// `main(arguments:_:)` of a cut made before the command line is read.
         public static func main<Key>(_ film: Film.Cut<Key>, arguments: [Swift.String]? = nil) async -> Never {
             await main(arguments: arguments) { _ in film }
         }
 
-        /// Writes what a request asks for of the reel into its output directory, made if it is not there, and
-        /// gives the paths written, in the order written.
-        ///
-        /// The frames are those of the parts the request names, by `String(describing:)` of their keys, played
-        /// one after another, or every frame of the reel. `sheet` with frames `at` or `stills` writes one sheet
-        /// of the frames `at`, `columns` to a row, as `sheet-<parts>-at.png` and the stills as
-        /// `<parts>-<frame>.png`, where `<parts>` is the names joined by `+`, or `reel`. `sheet` with `proofs`
-        /// names writes those proofs of the whole reel. `sheet` without any of them writes for each part named,
-        /// or each key of the reel, the part's proof in the film, or its `Motion.Reel.Proof.overview(of:)`, and
-        /// when no part is named, every proof of the whole reel. A proof named `<name>`, a part's by its key,
-        /// is written as its sheets `sheet-<name>.png` or `sheet-<name>-<sheet>.png`, its stills
-        /// `<name>-<frame>.png` and its pictures `<name>-<picture>.png`. A reel is drawn with only the layers
-        /// `layers` names, or none when `bare`; a layer or proof name the film does not have is refused with
-        /// `.layer` or `.proof` before anything is written. `mix` writes the
-        /// film's sound as `<parts>.wav`, refusing a film without one with `.silent`. `frames` writes every frame as `<frame>.png`. `movie` writes
-        /// `<parts>.mp4` through `Motion.Encoding` at the reel's size and rate, of only the frames `at` when it names
-        /// some (`120-210` is a run of them), its frames kept in the cache when there is one, replacing one already there, with
-        /// the request's `sound` laid under it from its `offset` at its `gain`, `rise` and `fall` when it names one.
-        /// Frames are numbered with at least five digits.
         public static func run<Key>(_ film: Film.Cut<Key>, _ request: Request) async throws(Error) -> [Swift.String] {
             let timing = request.times ? Shader.Metal.Timing() : nil
             var written = try await run(film, request, timing: timing)
@@ -125,7 +86,6 @@
             return written
         }
 
-        /// `run(_:_:)` with each kernel run alone and counted in `timing`, where there is one and the GPU draws.
         static func run<Key>(_ film: Film.Cut<Key>, _ request: Request, timing: Shader.Metal.Timing?) async throws(Error) -> [Swift.String] {
             let whole = film.reel
             let reel = try layered(whole, request).scaled(by: request.scale)
@@ -276,8 +236,6 @@
             }
         }
 
-        /// The film's sound written as `<name>.wav`, and the lines its maker measures of it as `<name>.txt` where
-        /// the film has some.
         static func mixed<Key>(_ film: Film.Cut<Key>, of reel: Motion.Reel<Key>, _ keys: [Key]?, to name: Swift.String) async throws(Error) -> [Swift.String] {
             let file = name + ".wav"
             guard let sound = film.sound else { throw .silent }
@@ -321,12 +279,6 @@
             return [file, name + ".txt"]
         }
 
-        /// The answer a request draws every frame through, one value for the whole run so that what it keeps is
-        /// shared, and the store it keeps drawn frames in under the edition of the renderer behind it:
-        /// `Picture.Drawing.cpu` and `Picture.Store.cpu(_:)` of a `File.Cache` in its cache directory or `store`, or
-        /// with `gpu` and a GPU, `Picture.Drawing.metal` and a store of `Picture.Renderer.Metal.edition`; no store
-        /// when it asks for none, or no cache directory can be found. Each kind of part the GPU leaves to the CPU
-        /// is named once.
         static func drawing(
             _ request: Request,
             timing: Shader.Metal.Timing? = nil
@@ -344,18 +296,13 @@
             return (cache.map { .cpu($0) }, .cpu)
         }
 
-        /// How much a store of drawn frames holds before the least recently used are removed: a fixed 10 GB, so
-        /// the store never takes the disk space other work frees.
         public static let limit = File.Cache.Limit.bytes(10_000_000_000)
 
-        /// The machine's own store of drawn frames, shared by every film and run: `Motion/Frames` in the user's
-        /// caches, `File.Cache.directory(_:)`, held to `limit`; nil where no home is known.
         public static var store: File.Cache? {
             File.Cache.directory("Motion/Frames").map { File.Cache($0, limit: limit) }
         }
 
         #if canImport(AVFoundation)
-            /// A movie's frames taken from a draft's feed, the frame at each position the one at its place.
             static func fed(
                 _ draft: (places: [Int], feed: Motion.Hosting.Picture.Frames.Feed<Raster<Pixel.BGRA>>),
                 failing failed: Failed
@@ -371,8 +318,6 @@
             }
         #endif
 
-        /// The reel with only the layers the request names, by `String(describing:)` of their keys, or none when
-        /// it asks for a bare reel, or as it is. A name no layer has fails with `.layer`.
         static func layered<Key>(_ reel: Motion.Reel<Key>, _ request: Request) throws(Error) -> Motion.Reel<Key> {
             guard !request.bare else { return reel.layered([]) }
             guard !request.layers.isEmpty else { return reel }
@@ -386,7 +331,6 @@
 
     #if canImport(AVFoundation)
         extension Film.Command {
-            /// A movie opened for reading frames, or `.movie`.
             static func decoding(_ movie: Path) async throws(Error) -> Motion.Decoding {
                 do throws(Motion.Encoding.Error) {
                     return try await Motion.Decoding(movie)
@@ -395,8 +339,6 @@
                 }
             }
 
-            /// Pairs `width` wide and as tall as keeps the reference's shape, labelled in the font at `font`, or not
-            /// labelled when nil.
             static func layout(width: Cardinal, font: Path?, of reference: Motion.Decoding) throws(Error) -> Motion.Pairs {
                 let wide = Swift.max(Int(clamping: reference.inspection.width), 1)
                 let tall = Int(clamping: width) * Int(clamping: reference.inspection.height) / wide
@@ -410,10 +352,6 @@
                 return Motion.Pairs(width: width, height: Cardinal(UInt(tall)), label: Motion.Pairs.Label(font: bytes))
             }
 
-            /// Sheets of the reference beside another film at every step from zero before `length`, `count` pairs to
-            /// a sheet, written into a directory, made if missing, as `pairs-<sheet>.png`. Each pair is the other
-            /// film's frame at its instant beside the reference's at the instant `at` gives for it, and is labelled
-            /// with the reference's instant.
             static func compare(
                 _ reference: Motion.Decoding,
                 length: Rational,
@@ -456,11 +394,6 @@
         }
 
         extension Film.Command {
-            /// The review of a finished movie of `reel`, written into a directory: `scene-<n>-<part>.png`, the movie's
-            /// frame at the middle of each part at full size; `cut-<n>.png`, a strip of the three frames before each cut
-            /// and the three from it; `flag-<frame>.png`, a strip of the two frames around each frame whose motion jumps;
-            /// and `review.txt`, every flag and the mix's measures. The movie is taken to be the whole reel, frame for
-            /// frame. Gives the files written.
             static func reviewed<Key>(
                 _ film: Film.Cut<Key>,
                 reel: Motion.Reel<Key>,
@@ -524,13 +457,10 @@
                 return written
             }
 
-            /// A frame's width in a strip, in pixels.
             static let strip: Cardinal = 360
 
-            /// How many frames are read from the movie in one pass.
             static let batch = 60
 
-            /// The movie's frames at these positions, in order.
             static func frames(_ decoding: Motion.Decoding, _ positions: [Int]) async throws(Error) -> [Raster<Pixel.BGRA>] {
                 do throws(Motion.Encoding.Error) {
                     return try await decoding.frames(positions: positions.map { Ordinal(UInt($0)) })
@@ -539,7 +469,6 @@
                 }
             }
 
-            /// Frames side by side in one row as PNG bytes, each `width` wide keeping its shape, or at full size for nil.
             static func png(_ frames: [Raster<Pixel.BGRA>], width: Cardinal?) throws(Error) -> [Byte] {
                 let tiles = frames.map { frame -> Raster<Picture::Picture.Pixel> in
                     let linear = frame.map { Picture::Picture.Pixel($0) }
@@ -562,8 +491,6 @@
                 }
             }
 
-            /// The mix's lines of a review: its integrated loudness and true peak, its length against the picture's, how
-            /// far the nearest onset lies from each of the film's cuts, and how deep the music gives way under the voice.
             static func heard<Key>(_ film: Film.Cut<Key>, movie: Path, picture: Rational) async throws(Error) -> [Swift.String] {
                 let rate: Rate
                 do throws(Rate.Error) {
@@ -637,7 +564,6 @@
                 return lines
             }
 
-            /// A number written with `places` decimals.
             static func decimals(_ value: Double, _ places: Int) -> Swift.String {
                 guard value.isFinite else { return value < 0 ? "-inf" : "inf" }
                 var scale = 1.0
@@ -653,8 +579,6 @@
     #endif
 
     extension Film.Command {
-        /// The keys of the parts with these names, by `String(describing:)`, in the order named; nil for no
-        /// names. A name no part has fails with `.part`.
         static func keys<Key>(_ names: [Swift.String], in reel: Motion.Reel<Key>) throws(Error) -> [Key]? {
             guard !names.isEmpty else { return nil }
             let known = keys(of: reel)
@@ -664,14 +588,11 @@
             }
         }
 
-        /// Each key of the reel's parts once, in the order of the parts.
         static func keys<Key>(of reel: Motion.Reel<Key>) -> [Key] {
             var seen: Set<Key> = []
             return reel.parts.map(\.key).filter { seen.insert($0).inserted }
         }
 
-        /// A proof printed and written: each sheet as `sheet-<name>.png`, or `sheet-<name>-<sheet>.png` for a
-        /// named sheet, each still as `<name>-<frame>.png`, and each picture as `<name>-<picture>.png`.
         static func prints<Key>(
             _ proof: Motion.Reel<Key>.Proof,
             of keys: [Key]?,
@@ -709,7 +630,6 @@
             return written
         }
 
-        /// A frame's number with at least five digits, zeros before it.
         static func takes<Key>(
             of reel: Motion.Reel<Key>,
             _ request: Request,
@@ -754,7 +674,6 @@
             return written
         }
 
-        /// Removes a file about to be written again, if it is there.
         static func replace(_ written: Path) throws(Error) {
             do throws(File.System.Delete.Error) {
                 try File(written).delete.existing()
@@ -776,7 +695,6 @@
             return Swift.String(repeating: "0", count: Swift.max(5 - digits.count, 0)) + digits
         }
 
-        /// A path from its text, or `.path`.
         static func path(_ text: Swift.String) throws(Error) -> File.Path {
             do throws(Path.Error) {
                 return try File.Path(validating: text)
@@ -785,7 +703,6 @@
             }
         }
 
-        /// Bytes written into a file at once, so that a reader sees the old file or the whole new one.
         static func write(_ bytes: [Byte], to file: Swift.String) throws(Error) {
             let path = try path(file)
             do throws(File.System.Write.Atomic.Error) {
