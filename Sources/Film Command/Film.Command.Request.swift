@@ -100,7 +100,7 @@
             )
         }
 
-        public static var schema: Command::Command.Schema.Definition<Self> {
+        public static let schema: Command::Command.Schema.Definition<Self> =
             Command::Command.Schema.Definition<Self> {
                 Command::Command.Positional(
                     \.action,
@@ -253,7 +253,6 @@
                     transform: Self.seconds
                 )
             }
-        }
 
         public mutating func validate() throws(Command::Command.Error) {
             parts = parts.flatMap { $0.split(separator: ",").map(Swift.String.init) }
@@ -285,11 +284,11 @@
             try Command::Command.parse(Self.self, from: arguments, initial: Self())
         }
 
-        public static var help: Swift.String {
+        public static let help: Swift.String = {
             var text = ""
             Command::Command.Help<Self>().serialize(schema, into: &text)
             return text
-        }
+        }()
 
         @Sendable static func action(_ text: Swift.String) throws(Command::Command.Error) -> Film.Command.Action {
             guard let action = Film.Command.Action(rawValue: text) else { throw .validationFailed(reason: "no action \(text)") }

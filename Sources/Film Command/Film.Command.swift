@@ -298,9 +298,7 @@
 
         public static let limit = File.Cache.Limit.bytes(10_000_000_000)
 
-        public static var store: File.Cache? {
-            File.Cache.directory("Motion/Frames").map { File.Cache($0, limit: limit) }
-        }
+        public static let store: File.Cache? = File.Cache.directory("Motion/Frames").map { File.Cache($0, limit: limit) }
 
         #if canImport(AVFoundation)
             static func fed(
