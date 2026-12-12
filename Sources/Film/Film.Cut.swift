@@ -64,7 +64,8 @@ extension Film.Cut {
         )
     }
 
+    @inlinable
     public var cuts: [Rational] {
-        parts.layers.dropFirst().map(\.lifetime.lowerBound)
+        parts.layers.dropFirst().map { $0.lifetime.lowerBound }
     }
 }
