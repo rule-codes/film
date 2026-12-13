@@ -69,7 +69,7 @@ let package = Package(
                 .product(name: "Shader Metal", package: "shader"),
                 .product(name: "Sound", package: "sound"),
                 .product(name: "Sound AVFoundation", package: "sound", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS])),
-                .product(name: "ITU-R BS 1770 Signal", package: "itu-r-bs-1770", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS])),
+                .product(name: "ITU R BS 1770 Signal", package: "itu-r-bs-1770", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS])),
             ]
         ),
         .testTarget(
