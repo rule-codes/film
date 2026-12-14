@@ -1,5 +1,6 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
+    import Command
     import Film
     import Film_Command
     import Motion
@@ -32,7 +33,7 @@
         @Test
         func `Request parse`() {
             Self.record("Film.Command.Request.parse(_:)", expected: 71) {
-                Benchmark.consume(try? Film.Command.Request.parse(["frames", "out"]))
+                do throws(Command::Command.Error) { Benchmark.consume(try Film.Command.Request.parse(["frames", "out"])) } catch { Benchmark.consume(error) }
             }
         }
 
@@ -54,7 +55,7 @@
         func `Request run`() {
             var request = Film.Command.Request()
             Self.record("Film.Command.Request.run()", expected: 1) {
-                Benchmark.consume(try? await request.run())
+                do throws(Command::Command.Error) { Benchmark.consume(try await request.run()) } catch { Benchmark.consume(error) }
             }
         }
 
@@ -69,7 +70,7 @@
         func `Run a cut`() {
             let request = Film.Command.Request(.take, output: Self.commandOutput, uncached: true)
             Self.record("Film.Command.run(_:_:)", expected: 700) {
-                Benchmark.consume(try? await Film.Command.run(Self.commandCut, request))
+                do throws(Film.Command.Error) { Benchmark.consume(try await Film.Command.run(Self.commandCut, request)) } catch { Benchmark.consume(error) }
             }
         }
     }
