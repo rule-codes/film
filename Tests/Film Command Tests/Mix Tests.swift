@@ -4,6 +4,7 @@
     import Picture
     import Signal
     import Sound_File
+    import Synchronization
     import Testing
 
     @Suite(.scratch) struct `Mix Tests` {
@@ -19,7 +20,7 @@
             let ticks = (0..<50).map { Float($0) / 100 }
             var film = Film.Cut(Motion.Format(width: 4, height: 4, rate: .thirty), parts: Timeline.Stack(parts))
             if sounding {
-                film.sound = { () throws(Film.Failure) in
+                film.sound = { _ throws(Film.Failure) in
                     do throws(Signal<Float>.Error) {
                         return try Signal(rate: rate, channels: [ticks])
                     } catch {
@@ -39,6 +40,20 @@
             #expect(part == [directory + "/two.wav"])
             #expect(try Signal<Float>(reading: try Path(validating: whole[0])).count == 50)
             #expect(try Signal<Float>(reading: try Path(validating: part[0])).count == 30)
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `no-cache reaches the film's sound, and a run without it leaves the store in use`() async throws {
+            let asked = Mutex<[Bool]>([])
+            var film = try Self.film()
+            let sound = try #require(film.sound)
+            film.sound = { cached throws(Film.Failure) in
+                asked.withLock { $0.append(cached) }
+                return try sound(cached)
+            }
+            let directory = try Path(validating: Scratch.path())
+            _ = try await Film.Command.run(film, Film.Command.Request(.mix, output: directory, uncached: true))
+            _ = try await Film.Command.run(film, Film.Command.Request(.mix, output: directory))
+            #expect(asked.withLock { $0 } == [false, true])
         }
 
         @Test func `a silent film has nothing to mix`() async throws {

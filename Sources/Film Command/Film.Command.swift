@@ -130,7 +130,7 @@
                 return written
 
             case .mix:
-                return try await mixed(film, of: whole, keys, to: output + "/" + label)
+                return try await mixed(film, of: whole, keys, to: output + "/" + label, cached: !request.uncached)
 
             case .take:
                 return try await takes(of: reel, request, keeping: store, drawing: answer)
@@ -231,17 +231,17 @@
 
                 case .review:
                     guard let movie = request.reference else { throw .path("") }
-                    return try await reviewed(film, reel: reel, movie: movie, into: directory)
+                    return try await reviewed(film, reel: reel, movie: movie, into: directory, cached: !request.uncached)
             #endif
             }
         }
 
-        static func mixed<Key>(_ film: Film.Cut<Key>, of reel: Motion.Reel<Key>, _ keys: [Key]?, to name: Swift.String) async throws(Error) -> [Swift.String] {
+        static func mixed<Key>(_ film: Film.Cut<Key>, of reel: Motion.Reel<Key>, _ keys: [Key]?, to name: Swift.String, cached: Bool) async throws(Error) -> [Swift.String] {
             let file = name + ".wav"
             guard let sound = film.sound else { throw .silent }
             let whole: Signal<Float>
             do throws(Film.Failure) {
-                whole = try sound()
+                whole = try sound(cached)
             } catch {
                 throw .sound(error)
             }
@@ -396,7 +396,8 @@
                 _ film: Film.Cut<Key>,
                 reel: Motion.Reel<Key>,
                 movie: Path,
-                into directory: Path
+                into directory: Path,
+                cached: Bool
             ) async throws(Error) -> [Swift.String] {
                 let decoding = try await decoding(movie)
                 let count = Int(clamping: decoding.inspection.frames)
@@ -448,7 +449,7 @@
                     written.append(file)
                 }
 
-                lines += try await heard(film, movie: movie, picture: decoding.inspection.duration)
+                lines += try await heard(film, movie: movie, picture: decoding.inspection.duration, cached: cached)
                 let file = output + "/review.txt"
                 try write((lines.joined(separator: "\n") + "\n").utf8.map { Byte(bitPattern: $0) }, to: file)
                 written.append(file)
@@ -489,7 +490,7 @@
                 }
             }
 
-            static func heard<Key>(_ film: Film.Cut<Key>, movie: Path, picture: Rational) async throws(Error) -> [Swift.String] {
+            static func heard<Key>(_ film: Film.Cut<Key>, movie: Path, picture: Rational, cached: Bool) async throws(Error) -> [Swift.String] {
                 let rate: Rate
                 do throws(Rate.Error) {
                     rate = try Rate(Integer(48_000))
@@ -531,7 +532,7 @@
                 if let ducked = film.ducked {
                     let made: (open: Signal<Float>, ducked: Signal<Float>)
                     do throws(Film.Failure) {
-                        made = try ducked()
+                        made = try ducked(cached)
                     } catch {
                         throw .sound(error)
                     }
