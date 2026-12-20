@@ -319,8 +319,9 @@
         static func layered<Key>(_ reel: Motion.Reel<Key>, _ request: Request) throws(Error) -> Motion.Reel<Key> {
             guard !request.bare else { return reel.layered([]) }
             guard !request.layers.isEmpty else { return reel }
+            let layers = Dictionary(reel.layers.map { (Swift.String(describing: $0.key), $0) }, uniquingKeysWith: { first, _ in first })
             let keys = try request.layers.map { name throws(Error) in
-                guard let layer = reel.layers.first(where: { Swift.String(describing: $0.key) == name }) else { throw .layer(name) }
+                guard let layer = layers[name] else { throw .layer(name) }
                 return layer.key
             }
             return reel.layered(keys)
@@ -409,6 +410,10 @@
                 var owners: [Int: Int] = [:]
                 for (_, positions) in parts { for position in positions { owners[position, default: 0] += 1 } }
                 let starts = parts.dropFirst().compactMap { $0.1.first }
+                var owner: [Int: Swift.String] = [:]
+                for (key, positions) in parts {
+                    for position in positions where owner[position] == nil { owner[position] = Swift.String(describing: key) }
+                }
                 let cuts = Set(starts + owners.filter { $0.value > 1 }.map(\.key))
 
                 for (number, (key, positions)) in parts.enumerated() where !positions.isEmpty {
@@ -440,7 +445,7 @@
                 lines.append("flags\t\(flags.count)")
                 for flag in flags {
                     let change = changes[flag]
-                    let part = parts.first { $0.1.contains(flag) }.map { Swift.String(describing: $0.0) } ?? "-"
+                    let part = owner[flag] ?? "-"
                     let seconds = reel.format.rate.start(of: Integer(flag)).approximation(as: Double.self)
                     lines.append("flag\t\(flag - 1)->\(flag)\t\(Self.decimals(seconds, 2)) s\t\(part)\ttile \(change.column),\(change.row)\tchange \(Self.decimals(change.amount, 3))")
                     let around = (flag - 2...flag + 2).filter { $0 >= 0 && $0 < count }
@@ -580,9 +585,9 @@
     extension Film.Command {
         static func keys<Key>(_ names: [Swift.String], in reel: Motion.Reel<Key>) throws(Error) -> [Key]? {
             guard !names.isEmpty else { return nil }
-            let known = keys(of: reel)
+            let known = Dictionary(keys(of: reel).map { (Swift.String(describing: $0), $0) }, uniquingKeysWith: { first, _ in first })
             return try names.map { name throws(Error) in
-                guard let key = known.first(where: { Swift.String(describing: $0) == name }) else { throw .part(name) }
+                guard let key = known[name] else { throw .part(name) }
                 return key
             }
         }
@@ -636,9 +641,10 @@
             drawing answer: Picture::Picture.Drawing
         ) async throws(Error) -> [Swift.String] {
             let known = keys(of: reel)
-            let wanted = request.parts.isEmpty ? known : request.parts.compactMap { name in known.first { Swift.String(describing: $0) == name } }
+            let named = Dictionary(known.map { (Swift.String(describing: $0), $0) }, uniquingKeysWith: { first, _ in first })
+            let wanted = request.parts.isEmpty ? known : request.parts.compactMap { named[$0] }
             let output = request.output.string
-            for name in request.parts where !known.contains(where: { Swift.String(describing: $0) == name }) {
+            for name in request.parts where named[name] == nil {
                 try replace(try path(output + "/" + name + ".take"))
                 try replace(try path(output + "/" + name + ".pictures"))
             }
