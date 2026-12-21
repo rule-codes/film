@@ -43,6 +43,7 @@
         }
 
         @Test(.timeLimit(.minutes(1))) func `no-cache reaches the film's sound, and a run without it leaves the store in use`() async throws {
+            // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
             let asked = Mutex<[Bool]>([])
             var film = try Self.film()
             let sound = try #require(film.sound)
