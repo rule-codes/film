@@ -31,7 +31,7 @@
             return film
         }
 
-        @Test func `a film's sound is written whole, or only its parts`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a film's sound is written whole, or only its parts`() async throws {
             let directory = Scratch.path()
             let film = try Self.film()
             let whole = try await Film.Command.run(film, Film.Command.Request(.mix, output: try Path(validating: directory)))
@@ -56,7 +56,7 @@
             #expect(asked.withLock { $0 } == [false, true])
         }
 
-        @Test func `a silent film has nothing to mix`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a silent film has nothing to mix`() async throws {
             let film = try Self.film(sounding: false)
             await #expect(throws: Film.Command.Error.self) {
                 try await Film.Command.run(film, Film.Command.Request(.mix, output: try Path(validating: Scratch.path())))

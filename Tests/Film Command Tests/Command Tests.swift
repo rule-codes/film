@@ -165,7 +165,7 @@
             func append(_ raster: Raster<Pixel.BGRA>) { frames.append(raster) }
         }
 
-        @Test func `a changed reel through a warm cache writes what it draws, never what was kept`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a changed reel through a warm cache writes what it draws, never what was kept`() async throws {
             let directory = Self.directory()
             let cache = directory + "/cache"
             _ = try await Film.Command.run(Self.film, Request(.frames, output: try Self.path(directory + "/first"), cache: try Self.path(cache)))
@@ -177,7 +177,7 @@
             #expect(try first != Self.contents(plain))
         }
 
-        @Test func `a draft is the reel at a scale, kept apart from its full size in one cache`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a draft is the reel at a scale, kept apart from its full size in one cache`() async throws {
             let directory = Self.directory()
             let cache = directory + "/cache"
             _ = try await Film.Command.run(Self.film, Request(.frames, output: try Self.path(directory + "/full"), cache: try Self.path(cache)))
@@ -202,7 +202,7 @@
             #expect(Self.reel.held(every: 0).places == every.places)
         }
 
-        @Test func `a movie of one frame in every three is as long as the movie of every frame`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a movie of one frame in every three is as long as the movie of every frame`() async throws {
             let directory = Self.directory()
             #expect(try Request.parse(["movie", "out", "--every", "3"]).every == 3)
             #expect(try Request.parse(["movie", "out"]).every == 1)
@@ -244,7 +244,7 @@
             #expect(Request.help.contains("--part"))
         }
 
-        @Test func `a part no reel has is refused before anything is written`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a part no reel has is refused before anything is written`() async throws {
             let directory = Self.directory()
             await #expect {
                 try await Film.Command.run(Self.film, Request(.sheet, output: try Self.path(directory), parts: ["middle"], uncached: true))
@@ -255,7 +255,7 @@
             #expect(throws: File.System.Read.Full.Error.self) { try File(File.Path(validating: directory)).read.bytes() }
         }
 
-        @Test func `sheet writes each part's proof, or one sheet of the chosen frames, as the reel prints them`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `sheet writes each part's proof, or one sheet of the chosen frames, as the reel prints them`() async throws {
             let directory = Self.directory()
             let proof = Reel.Proof(sheets: [Reel.Sheet("start", frames: [0, 1], columns: 2)], stills: [3])
             let written = try await Film.Command.run(Self.cut(proofs: Cut.Proofs(parts: ["opening": proof])), Request(.sheet, output: try Self.path(directory), uncached: true))
@@ -272,7 +272,7 @@
             #expect(try File(File.Path(validating: chosen[0])).read.bytes() == at.sheets["at"])
         }
 
-        @Test func `take writes each part the reel has as a take of its held frames, and skips a name it lacks`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `take writes each part the reel has as a take of its held frames, and skips a name it lacks`() async throws {
             let directory = Self.directory()
             let written = try await Film.Command.run(Self.cut(layers: []), Request(.take, output: try Self.path(directory), parts: ["opening", "middle"], uncached: true, every: 2))
             #expect(written == [directory + "/opening.take"])
@@ -292,7 +292,7 @@
             #expect(throws: File.System.Read.Full.Error.self) { try File(File.Path(validating: directory + "/opening.pictures")).read.bytes() }
         }
 
-        @Test func `take through a cache draws a part again only when its pictures changed`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `take through a cache draws a part again only when its pictures changed`() async throws {
             let directory = Self.directory()
             let request = Request(.take, output: try Self.path(directory), cache: try Self.path(directory + "/kept"))
             #expect(try await Film.Command.run(Self.film, request).count == 2)
@@ -303,13 +303,13 @@
             #expect(try await Film.Command.run(changed, Request(.take, output: try Self.path(directory), cache: try Self.path(directory + "/kept"), every: 2)).count == 2)
         }
 
-        @Test func `frames writes every chosen frame, numbered from zero`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `frames writes every chosen frame, numbered from zero`() async throws {
             let directory = Self.directory()
             let written = try await Film.Command.run(Self.film, Request(.frames, output: try Self.path(directory), parts: ["ending"], uncached: true))
             #expect(written == (0..<3).map { directory + "/0000\($0).png" })
         }
 
-        @Test func `movie writes every chosen frame as a movie at the reel's size and rate, replacing one there`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `movie writes every chosen frame as a movie at the reel's size and rate, replacing one there`() async throws {
             let directory = Self.directory()
             let request = Request(.movie, output: try Self.path(directory), parts: ["opening", "ending"], uncached: true)
             #expect(try await Film.Command.run(Self.film, request) == [directory + "/opening+ending.mp4"])
@@ -370,7 +370,7 @@
             #expect(throws: Command.Error.self) { try Request.parse(["sheet", "out", "--set", "assets"]) }
         }
 
-        @Test func `a reel is drawn with the layers named, or none, and an unknown layer is refused`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a reel is drawn with the layers named, or none, and an unknown layer is refused`() async throws {
             let directory = Self.directory()
             let layered = try await Film.Command.run(Self.film, Request(.frames, output: try Self.path(directory + "/layered"), parts: ["opening"], uncached: true))
             let bare = try await Film.Command.run(Self.film, Request(.frames, output: try Self.path(directory + "/bare"), parts: ["opening"], bare: true, uncached: true))
@@ -387,7 +387,7 @@
             }
         }
 
-        @Test func `a film's proofs of the whole reel are written by name, with their pictures, and an unknown one is refused`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a film's proofs of the whole reel are written by name, with their pictures, and an unknown one is refused`() async throws {
             let directory = Self.directory()
             let span = Reel.Proof.overview(of: Self.reel.positions(ofLayer: "dot"))
             let alone = Reel.Proof(pictures: ["square": [Self.square(0)]])
