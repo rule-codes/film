@@ -80,7 +80,7 @@
             var written = try await run(film, request, timing: timing)
             if let timing {
                 let file = request.output.string + "/kernel-times.tsv"
-                try write(timing.report.utf8.map { Byte(bitPattern: $0) }, to: file)
+                try write([Byte](utf8: timing.report), to: file)
                 written.append(file)
             }
             return written
@@ -275,7 +275,7 @@
             } catch {
                 throw .sound(error)
             }
-            try write((lines.joined(separator: "\n") + "\n").utf8.map { Byte(bitPattern: $0) }, to: name + ".txt")
+            try write([Byte](utf8: lines.joined(separator: "\n") + "\n"), to: name + ".txt")
             return [file, name + ".txt"]
         }
 
@@ -319,9 +319,9 @@
         static func layered<Key>(_ reel: Motion.Reel<Key>, _ request: Request) throws(Error) -> Motion.Reel<Key> {
             guard !request.bare else { return reel.layered([]) }
             guard !request.layers.isEmpty else { return reel }
-            let layers = Dictionary(reel.layers.map { (Swift.String(describing: $0.key), $0) }, uniquingKeysWith: { first, _ in first })
+            let layers = Dictionary(grouping: reel.layers) { Swift.String(describing: $0.key) }
             let keys = try request.layers.map { name throws(Error) in
-                guard let layer = layers[name] else { throw .layer(name) }
+                guard let layer = layers[name]?.first else { throw .layer(name) }
                 return layer.key
             }
             return reel.layered(keys)
@@ -456,7 +456,7 @@
 
                 lines += try await heard(film, movie: movie, picture: decoding.inspection.duration, cached: cached)
                 let file = output + "/review.txt"
-                try write((lines.joined(separator: "\n") + "\n").utf8.map { Byte(bitPattern: $0) }, to: file)
+                try write([Byte](utf8: lines.joined(separator: "\n") + "\n"), to: file)
                 written.append(file)
                 return written
             }
@@ -585,9 +585,9 @@
     extension Film.Command {
         static func keys<Key>(_ names: [Swift.String], in reel: Motion.Reel<Key>) throws(Error) -> [Key]? {
             guard !names.isEmpty else { return nil }
-            let known = Dictionary(keys(of: reel).map { (Swift.String(describing: $0), $0) }, uniquingKeysWith: { first, _ in first })
+            let known = Dictionary(grouping: keys(of: reel)) { Swift.String(describing: $0) }
             return try names.map { name throws(Error) in
-                guard let key = known[name] else { throw .part(name) }
+                guard let key = known[name]?.first else { throw .part(name) }
                 return key
             }
         }
@@ -641,8 +641,8 @@
             drawing answer: Picture::Picture.Drawing
         ) async throws(Error) -> [Swift.String] {
             let known = keys(of: reel)
-            let named = Dictionary(known.map { (Swift.String(describing: $0), $0) }, uniquingKeysWith: { first, _ in first })
-            let wanted = request.parts.isEmpty ? known : request.parts.compactMap { named[$0] }
+            let named = Dictionary(grouping: known) { Swift.String(describing: $0) }
+            let wanted = request.parts.isEmpty ? known : request.parts.compactMap { named[$0]?.first }
             let output = request.output.string
             for name in request.parts where named[name] == nil {
                 try replace(try path(output + "/" + name + ".take"))

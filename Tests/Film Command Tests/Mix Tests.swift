@@ -1,5 +1,6 @@
 #if Command
     import Film_Command
+    import Foundation
     import Path
     import Picture
     import Signal
@@ -55,6 +56,27 @@
             _ = try await Film.Command.run(film, Film.Command.Request(.mix, output: directory, uncached: true))
             _ = try await Film.Command.run(film, Film.Command.Request(.mix, output: directory))
             #expect(asked.withLock { $0 } == [false, true])
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `a film's measures of its sound are written beside it`() async throws {
+            var film = try Self.film()
+            film.measures = { sound throws(Film.Failure) in ["samples \(sound.count)", "done"] }
+            let directory = Scratch.path()
+            let written = try await Film.Command.run(film, Film.Command.Request(.mix, output: try Path(validating: directory)))
+            #expect(written == [directory + "/reel.wav", directory + "/reel.txt"])
+            #expect(try String(contentsOfFile: written[1], encoding: .utf8) == "samples 50\ndone\n")
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `a sound that fails is reported with what failed`() async throws {
+            struct Missing: Swift.Error {}
+            var film = try Self.film()
+            film.sound = { _ throws(Film.Failure) in throw Film.Failure(Missing()) }
+            await #expect {
+                try await Film.Command.run(film, Film.Command.Request(.mix, output: try Path(validating: Scratch.path())))
+            } throws: { error in
+                guard let error = error as? Film.Command.Error, case .sound(let failure) = error else { return false }
+                return failure == Film.Failure("Missing()")
+            }
         }
 
         @Test(.timeLimit(.minutes(1))) func `a silent film has nothing to mix`() async throws {

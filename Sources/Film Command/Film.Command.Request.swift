@@ -339,4 +339,6 @@
             try path(text)
         }
     }
+
+    extension Film.Command.Request: Swift.Hashable {}
 #endif

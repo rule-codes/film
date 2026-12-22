@@ -1,4 +1,4 @@
-#if Command
+#if Command && canImport(Metal)
     import Film
     import Motion
     import Picture
