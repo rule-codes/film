@@ -305,5 +305,12 @@
                 return name == "glow"
             }
         }
+
+        @Test func `a number is written with the places asked, rounded, and its sign kept only where a digit is left`() {
+            #expect(Film.Command.decimals(3.14159, 2) == "3.14" && Film.Command.decimals(2.05, 3) == "2.050")
+            #expect(Film.Command.decimals(1.96, 1) == "2.0" && Film.Command.decimals(-7.6, 0) == "-8")
+            #expect(Film.Command.decimals(-0.01, 1) == "0.0")
+            #expect(Film.Command.decimals(.infinity, 1) == "inf" && Film.Command.decimals(-.infinity, 1) == "-inf")
+        }
     }
 #endif

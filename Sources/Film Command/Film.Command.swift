@@ -567,22 +567,23 @@
                 }
                 return lines
             }
-
-            static func decimals(_ value: Double, _ places: Int) -> Swift.String {
-                guard value.isFinite else { return value < 0 ? "-inf" : "inf" }
-                var scale = 1.0
-                for _ in 0..<places { scale *= 10 }
-                let whole = (abs(value) * scale).rounded()
-                let integer = Int(whole / scale)
-                let sign = value < 0 && whole > 0 ? "-" : ""
-                guard places > 0 else { return sign + "\(integer)" }
-                let fraction = Swift.String(Int(whole - Double(integer) * scale))
-                return sign + "\(integer)." + Swift.String(repeating: "0", count: Swift.max(places - fraction.count, 0)) + fraction
-            }
         }
     #endif
 
     extension Film.Command {
+        public static func decimals(_ value: Double, _ places: Cardinal) -> Swift.String {
+            guard value.isFinite else { return value < 0 ? "-inf" : "inf" }
+            let places = Int(bitPattern: places)
+            var scale = 1.0
+            for _ in 0..<places { scale *= 10 }
+            let whole = (abs(value) * scale).rounded()
+            let integer = Int(whole / scale)
+            let sign = value < 0 && whole > 0 ? "-" : ""
+            guard places > 0 else { return sign + "\(integer)" }
+            let fraction = Swift.String(Int(whole - Double(integer) * scale))
+            return sign + "\(integer)." + Swift.String(repeating: "0", count: Swift.max(places - fraction.count, 0)) + fraction
+        }
+
         static func keys<Key>(_ names: [Swift.String], in reel: Motion.Reel<Key>) throws(Error) -> [Key]? {
             guard !names.isEmpty else { return nil }
             let known = Dictionary(grouping: keys(of: reel)) { Swift.String(describing: $0) }
