@@ -67,5 +67,13 @@
                 Benchmark.consume(Film.Failure(FilmError()))
             }
         }
+
+        @Test
+        func `Failure init of any error describes it by reflection`() {
+            // CEILING: Swift.String(describing:) reflects on an error that states no description of its own.
+            Self.record("Film.Failure.init(_: some Swift.Error)", expected: 7) {
+                Benchmark.consume(Film.Failure(Swift.CancellationError()))
+            }
+        }
     }
 #endif
