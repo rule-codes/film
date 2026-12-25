@@ -175,8 +175,8 @@
                     let failed = Failed()
                     var kept: () async -> Void = {}
                     #if canImport(Metal)
-                        if request.gpu, let owner = Picture::Picture.Renderer.Metal.Owner(timing: timing) {
-                            let buffers = reel.hosting(at: positions, store: store).buffers(through: owner, first: Cardinal(UInt(positions.count)))
+                        let owners = request.gpu ? Self.owners(request.contexts, timing: timing) : []
+                        if let buffers = reel.hosting(at: positions, store: store).buffers(through: owners, first: Cardinal(UInt(positions.count))) {
                             frame = { position in
                                 do throws(Motion.Hosting.Picture.Frames.Error) {
                                     return try await buffers.frame(at: Ordinal(UInt(places[Int(bitPattern: position)])))
@@ -295,6 +295,12 @@
             #endif
             return (cache.map { .cpu($0) }, .cpu)
         }
+
+        #if canImport(Metal)
+            static func owners(_ count: Cardinal, timing: Shader.Metal.Timing?) -> [Picture::Picture.Renderer.Metal.Owner] {
+                (0..<Int(clamping: count)).compactMap { _ in Picture::Picture.Renderer.Metal.Owner(timing: timing, among: count) }
+            }
+        #endif
 
         public static let limit = File.Cache.Limit.bytes(10_000_000_000)
 

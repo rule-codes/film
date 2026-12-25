@@ -26,6 +26,7 @@
             public var uncached: Bool
             public var gpu: Bool
             public var times: Bool
+            public var contexts: Cardinal
             public var scale: Double
             public var every: Cardinal
             public var sound: Path?
@@ -54,6 +55,7 @@
                 uncached: Bool = false,
                 gpu: Bool = false,
                 times: Bool = false,
+                contexts: Cardinal = 1,
                 scale: Double = 1,
                 every: Cardinal = 1,
                 sound: Path? = nil,
@@ -81,6 +83,7 @@
                 self.uncached = uncached
                 self.gpu = gpu
                 self.times = times
+                self.contexts = contexts
                 self.scale = scale
                 self.every = every
                 self.sound = sound
@@ -209,6 +212,12 @@
                     \.times,
                     name: .long(.literal("kernel-times")),
                     help: .init(abstract: "With --gpu: run each kernel alone and write how long the GPU spent in each, as kernel-times.tsv; slower than drawing for a film.")
+                )
+                Command::Command.Option(
+                    \.contexts,
+                    name: .long(.literal("contexts")),
+                    help: .init(abstract: "With --gpu, for movie: how many Metal contexts draw frames at once, each on its own thread.", defaults: "1"),
+                    transform: Self.count
                 )
                 Command::Command.Option(
                     \.scale,

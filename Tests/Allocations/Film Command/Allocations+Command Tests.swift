@@ -23,7 +23,7 @@
         @Test
         func `Request init`() {
             Self.record(
-                "Film.Command.Request.init(_:output:parts:at:stills:columns:reference:step:pairs:width:font:proofs:layers:bare:settings:cache:uncached:gpu:times:scale:every:sound:offset:gain:rise:fall:)",
+                "Film.Command.Request.init(_:output:parts:at:stills:columns:reference:step:pairs:width:font:proofs:layers:bare:settings:cache:uncached:gpu:times:contexts:scale:every:sound:offset:gain:rise:fall:)",
                 expected: 7
             ) {
                 Benchmark.consume(Film.Command.Request())
