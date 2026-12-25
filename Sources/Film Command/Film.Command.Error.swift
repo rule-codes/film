@@ -86,4 +86,6 @@
             }
         }
     }
+
+    extension Film.Command.Error: Swift.Equatable {}
 #endif

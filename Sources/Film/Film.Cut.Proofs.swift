@@ -12,4 +12,4 @@ extension Film.Cut {
     }
 }
 
-extension Film.Cut.Proofs: Swift.Equatable where Key: Swift.Equatable {}
+extension Film.Cut.Proofs: Swift.Hashable {}
