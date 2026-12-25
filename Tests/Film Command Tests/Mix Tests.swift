@@ -48,9 +48,9 @@
             let asked = Mutex<[Bool]>([])
             var film = try Self.film()
             let sound = try #require(film.sound)
-            film.sound = { cached throws(Film.Failure) in
+            film.sound = { cached async throws(Film.Failure) in
                 asked.withLock { $0.append(cached) }
-                return try sound(cached)
+                return try await sound(cached)
             }
             let directory = try Path(validating: Scratch.path())
             _ = try await Film.Command.run(film, Film.Command.Request(.mix, output: directory, uncached: true))

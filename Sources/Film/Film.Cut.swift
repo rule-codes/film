@@ -16,9 +16,9 @@ extension Film {
 
         public var proofs: Proofs
 
-        public var sound: (@Sendable (_ cached: Bool) throws(Film.Failure) -> Signal<Float>)?
+        public var sound: (@Sendable (_ cached: Bool) async throws(Film.Failure) -> Signal<Float>)?
 
-        public var ducked: (@Sendable (_ cached: Bool) throws(Film.Failure) -> (open: Signal<Float>, ducked: Signal<Float>))?
+        public var ducked: (@Sendable (_ cached: Bool) async throws(Film.Failure) -> (open: Signal<Float>, ducked: Signal<Float>))?
 
         public var measures: (@Sendable (Signal<Float>) async throws(Film.Failure) -> [Swift.String])?
 
@@ -28,8 +28,8 @@ extension Film {
             parts: Timeline.Stack<Drawing>,
             layers: Timeline.Stack<Drawing> = Timeline.Stack(),
             proofs: Proofs = Proofs(),
-            sound: (@Sendable (_ cached: Bool) throws(Film.Failure) -> Signal<Float>)? = nil,
-            ducked: (@Sendable (_ cached: Bool) throws(Film.Failure) -> (open: Signal<Float>, ducked: Signal<Float>))? = nil,
+            sound: (@Sendable (_ cached: Bool) async throws(Film.Failure) -> Signal<Float>)? = nil,
+            ducked: (@Sendable (_ cached: Bool) async throws(Film.Failure) -> (open: Signal<Float>, ducked: Signal<Float>))? = nil,
             measures: (@Sendable (Signal<Float>) async throws(Film.Failure) -> [Swift.String])? = nil
         ) {
             self.format = format

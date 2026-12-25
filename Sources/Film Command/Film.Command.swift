@@ -241,7 +241,7 @@
             guard let sound = film.sound else { throw .silent }
             let whole: Signal<Float>
             do throws(Film.Failure) {
-                whole = try sound(cached)
+                whole = try await sound(cached)
             } catch {
                 throw .sound(error)
             }
@@ -537,7 +537,7 @@
                 if let ducked = film.ducked {
                     let made: (open: Signal<Float>, ducked: Signal<Float>)
                     do throws(Film.Failure) {
-                        made = try ducked(cached)
+                        made = try await ducked(cached)
                     } catch {
                         throw .sound(error)
                     }
