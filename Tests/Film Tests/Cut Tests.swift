@@ -28,7 +28,7 @@ struct `Cut Tests` {
             format,
             parts: Timeline.Stack.sequence(
                 ["one", "none", "two"].map(drawing),
-                cuts: [0, Self.ratio(1, 10), Self.ratio(1, 10), Self.ratio(1, 4)]
+                cuts: Timeline.Series(ordered: [0, Self.ratio(1, 10), Self.ratio(1, 10), Self.ratio(1, 4)])
             ),
             layers: Timeline.Stack([Timeline.Layer(drawing("over"), over: Self.ratio(1, 30)..<Self.ratio(1, 10))])
         )

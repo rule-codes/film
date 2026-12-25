@@ -16,7 +16,7 @@
 
         static let filmParts: Timeline.Stack<FilmCut.Drawing> = {
             do throws(Timeline.Stack<FilmCut.Drawing>.Error) {
-                return try Timeline.Stack.sequence([Self.filmDrawing, Self.filmDrawing], cuts: [0, 1, 2])
+                return try Timeline.Stack.sequence([Self.filmDrawing, Self.filmDrawing], cuts: Timeline.Series(ordered: [0, 1, 2]))
             } catch {
                 fatalError("\(error)")
             }
