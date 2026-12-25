@@ -67,6 +67,7 @@ let package = Package(
                 .product(name: "Path", package: "path", condition: .when(traits: ["Command"])),
                 .product(name: "File System", package: "file-system", condition: .when(traits: ["Command"])),
                 .product(name: "Process", package: "process", condition: .when(traits: ["Command"])),
+                .product(name: "Process Current", package: "process", condition: .when(traits: ["Command"])),
                 .product(name: "Signal", package: "signal", condition: .when(traits: ["Command"])),
                 .product(name: "Sound File", package: "sound", condition: .when(traits: ["Command"])),
                 .product(name: "Shader", package: "shader", condition: .when(traits: ["Command"])),

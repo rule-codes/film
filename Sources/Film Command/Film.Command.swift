@@ -7,6 +7,7 @@
     import Motion_Reel
     import Path
     import Process
+    import Process_Current
     import Rational
     import Picture_PNG
     import Picture_CPU
