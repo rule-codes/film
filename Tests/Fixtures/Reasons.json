@@ -1,9 +1,16 @@
 [
   {
     "place": "Sources/Film Command/Film.Command.swift Film.Command.mixed unrun",
-    "digest": "97e0669110a4987f",
+    "digest": "2ac9b99369e7e25a",
     "claim": "unreachable",
     "reason": "No sound reaches this catch. mixed hands Signal.spliced only stretches of time; spliced holds every end within the sound's own length and joins pieces of one sound, so their rate and channels are the same. The compiler asks for the catch because spliced is declared to throw.",
+    "writer": 9942
+  },
+  {
+    "place": "Sources/Film Command/Film.Command.swift Film.Command.mixed comparison",
+    "digest": "aa84350a2001e4a0",
+    "claim": "unnoticeable",
+    "reason": "The two are never equal: until is the start of the frame after the last one, and from the start of the first one, which is not after the last. A frame lasts longer than nothing, so < and <= give the same answer for every part. The comparison stands there so that the range is seen to be in order.",
     "writer": 9942
   }
 ]
