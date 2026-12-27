@@ -268,10 +268,11 @@
                         try whole.spliced(
                             keys.compactMap { key -> Range<Rational>? in
                                 let positions = reel.positions(of: [key]).map { Integer(Int(bitPattern: $0)) }
-                                guard let first = positions.first, let last = positions.last else { return nil }
-                                let from = reel.format.rate.start(of: first)
-                                let until = reel.format.rate.start(of: last + 1)
-                                return from..<Swift.max(from, until)
+                                guard let from = positions.first.map({ reel.format.rate.start(of: $0) }),
+                                    let until = positions.last.map({ reel.format.rate.start(of: $0 + 1) }),
+                                    from < until
+                                else { return nil }
+                                return from..<until
                             }
                         )
                     } ?? whole
