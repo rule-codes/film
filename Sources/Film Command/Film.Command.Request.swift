@@ -304,11 +304,15 @@
             return action
         }
 
+        static let longest: Cardinal = 10_000_000
+
         @Sendable static func frames(_ text: Swift.String) throws(Command::Command.Error) -> [Ordinal] {
             var frames: [Ordinal] = []
             for item in text.split(separator: ",") {
                 let ends = item.split(separator: "-", omittingEmptySubsequences: false)
-                guard ends.count <= 2, let first = ends.first.flatMap({ UInt($0) }), let last = ends.last.flatMap({ UInt($0) }), first <= last else {
+                guard ends.count <= 2, let first = ends.first.flatMap({ UInt($0) }), let last = ends.last.flatMap({ UInt($0) }), first <= last,
+                    Cardinal(last - first) < longest
+                else {
                     throw .validationFailed(reason: "no frame \(item)")
                 }
                 frames += (first...last).map { Ordinal($0) }

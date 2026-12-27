@@ -7,6 +7,7 @@
     import Foundation
     import Motion_Reel
     import Picture
+    import Picture_PNG
     #if canImport(Metal)
         import Picture_Metal
     #endif
@@ -162,6 +163,12 @@
             #expect(throws: Command.Error.self) { try Request.parse(["take", "out", "--at", "-3"]) }
         }
 
+        @Test func `a run of ten million frames is read, and a longer one is refused`() throws {
+            #expect(try Request.parse(["take", "out", "--at", "5-10000004"]).at.count == 10_000_000)
+            #expect(throws: Command.Error.self) { try Request.parse(["take", "out", "--at", "5-10000005"]) }
+            #expect(throws: Command.Error.self) { try Request.parse(["take", "out", "--at", "0-18446744073709551615"]) }
+        }
+
         @Test func `an unknown action, a frame that is no number, no columns and a missing directory are refused`() {
             #expect(throws: Command.Error.self) { try Request.parse(["print", "out"]) }
             #expect(throws: Command.Error.self) { try Request.parse(["sheet", "out", "--at", "1,x"]) }
@@ -265,6 +272,80 @@
             }
         }
 
+        static func failure(_ film: Cut, _ request: Request) async throws -> Film.Command.Error? {
+            do throws(Film.Command.Error) {
+                _ = try await Film.Command.run(film, request)
+                return nil
+            } catch {
+                return error
+            }
+        }
+
+        @Test func `a reel's error is told as the command's, with the key by its name`() {
+            typealias Failure = Film.Command.Error
+            #expect(Failure(Reel.Error.building("opening", .measure)) == .building("opening", .measure))
+            #expect(Failure(Reel.Error.outside(7)) == .outside(7))
+            #expect(Failure(Reel.Error.frames(.building(.size, at: 2))) == .frames(.building(.size, at: 2)))
+            #expect(Failure(Reel.Error.sheet(.count)) == .sheet(.count))
+            #expect(Failure(Reel.Error.png(.pixels)) == .png(.pixels))
+            #expect(Failure(Reel.Error.take(.rate)) == .take(.rate))
+        }
+
+        @Test func `seconds, a level and a path that are none are refused, and kernel times without the GPU`() throws {
+            for option in [["--step", "soon"], ["--fade-in", "-1/2"], ["--gain", "loud"], ["--gain", "inf"], ["--cache", ""], ["--kernel-times"]] {
+                #expect(throws: Command.Error.self) { try Request.parse(["take", "out"] + option) }
+            }
+            #expect(try Request.parse(["take", "out", "--gain", "0", "--step", "0"]).gain == 0)
+            #expect(try Request.parse(["take", "out", "--gpu", "--kernel-times"]).times)
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `a run that times its kernels writes their table last`() async throws {
+            let directory = Self.directory()
+            let written = try await Film.Command.run(Self.film, Request(.take, output: try Self.path(directory), parts: ["ending"], uncached: true, times: true))
+            #expect(written == [directory + "/ending.take", directory + "/kernel-times.tsv"])
+            #expect(try String(contentsOfFile: written[1], encoding: .utf8) == "kernel\truns\tseconds\tms a run\tshare\n")
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `the proofs of chosen parts leave the reel's own proofs out`() async throws {
+            let directory = Self.directory()
+            let film = Self.cut(proofs: Cut.Proofs(reel: ["alone": Reel.Proof(pictures: ["square": [Self.square(0)]])]))
+            let written = try await Film.Command.run(film, Request(.sheet, output: try Self.path(directory), parts: ["ending"], uncached: true))
+            #expect(written == ["sheet-ending", "ending-00000", "ending-00001", "ending-00002"].map { directory + "/" + $0 + ".png" })
+        }
+
+        @Test(.timeLimit(.minutes(1)), arguments: [Film.Command.Action.frames, .take]) func `a part that cannot be drawn is refused by its name`(action: Film.Command.Action) async throws {
+            let directory = Self.directory()
+            let drawing = Cut.Drawing(keeping: "broken") { { _, _ throws(Typesetting.Error) in throw .measure } }
+            let film = Self.cut([Self.opening, Timeline.Layer(drawing, over: Rate.thirty.start(of: 4)..<Rate.thirty.start(of: 6))])
+            #expect(try await Self.failure(film, Request(action, output: try Self.path(directory), uncached: true)) == .building("broken", .measure))
+            #expect(try await Self.failure(film, Request(action, output: try Self.path(directory), cache: try Self.path(directory + "/cache"))) == .building("broken", .measure))
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `frames of no width are no pictures`() async throws {
+            let film = Cut(Motion.Format(width: 0, height: 32, rate: .thirty), parts: Timeline.Stack([Self.ending]))
+            #expect(try await Self.failure(film, Request(.frames, output: try Self.path(Self.directory()), uncached: true)) == .png(.dimensions))
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `a run that cannot make its directory, write a file or delete one says so`() async throws {
+            let directory = Self.directory()
+            try FileManager.default.createDirectory(atPath: directory + "/00000.png/full", withIntermediateDirectories: true)
+            try FileManager.default.createDirectory(atPath: directory + "/gone.take/full", withIntermediateDirectories: true)
+            try Data().write(to: URL(filePath: directory + "/file"))
+            func failure(_ request: Request) async throws -> Swift.String {
+                switch try await Self.failure(Self.film, request) {
+                case .directory: "directory"
+                case .write: "write"
+                case .delete: "delete"
+                case .path(let path): path
+                default: "another"
+                }
+            }
+            #expect(try await failure(Request(.frames, output: try Self.path(directory + "/file/below"), uncached: true)) == "directory")
+            #expect(try await failure(Request(.frames, output: try Self.path(directory), uncached: true)) == "write")
+            #expect(try await failure(Request(.take, output: try Self.path(directory), parts: ["gone"], uncached: true)) == "delete")
+            #expect(try await failure(Request(.take, output: try Self.path(directory), parts: ["a\0b"], uncached: true)) == directory + "/a\0b.take")
+        }
+
         @Test func `layers, proofs and settings are read from the command line`() throws {
             let request = try Request.parse(["sheet", "out", "--layer", "dot,glow", "--proof", "dots", "--bare", "--set", "assets=/a/b", "--set", "x=1=2"])
             #expect(request.layers == ["dot", "glow"] && request.proofs == ["dots"] && request.bare)
@@ -311,6 +392,14 @@
             #expect(Film.Command.decimals(1.96, 1) == "2.0" && Film.Command.decimals(-7.6, 0) == "-8")
             #expect(Film.Command.decimals(-0.01, 1) == "0.0")
             #expect(Film.Command.decimals(.infinity, 1) == "inf" && Film.Command.decimals(-.infinity, 1) == "-inf")
+        }
+
+        @Test func `a number of any size is written with any count of places`() {
+            #expect(Film.Command.decimals(1e19, 0) == "10000000000000000000")
+            #expect(Film.Command.decimals(-1e22, 1) == "-10000000000000000000000.0")
+            #expect(Film.Command.decimals(3.5, 20) == "3.50000000000000000000")
+            #expect(Film.Command.decimals(0, 400) == "0." + Swift.String(repeating: "0", count: 400))
+            #expect(Film.Command.decimals(.nan, 2) == "nan")
         }
     }
 #endif

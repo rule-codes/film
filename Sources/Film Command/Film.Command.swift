@@ -2,6 +2,7 @@
     import Command
     import File_System
     public import Film
+    import Formatter
     import Motion
     import Motion_Picture
     import Motion_Reel
@@ -124,8 +125,7 @@
                     written += try await prints(proof, of: [key], named: Swift.String(describing: key), from: reel, keeping: store, drawing: answer, into: output)
                 }
                 guard keys == nil else { return written }
-                for name in film.proofs.reel.keys.sorted() {
-                    guard let proof = film.proofs.reel[name] else { continue }
+                for (name, proof) in film.proofs.reel.sorted(by: { $0.key < $1.key }) {
                     written += try await prints(proof, of: nil, named: name, from: reel, keeping: store, drawing: answer, into: output)
                 }
                 return written
@@ -137,28 +137,7 @@
                 return try await takes(of: reel, request, keeping: store, drawing: answer)
 
             case .frames:
-                let feed = reel.sequence(keys, store: store, drawing: answer)
-                var written: [Swift.String] = []
-                var position = Ordinal.zero
-                while true {
-                    let made: Result<[Byte], W3C.PNG.Image.Error>?
-                    do throws(Motion.Hosting.Picture.Frames.Error) {
-                        made = try await feed.frame(at: position)
-                    } catch {
-                        throw Error(reel.failure(error, of: keys))
-                    }
-                    guard let made else { return written }
-                    let bytes: [Byte]
-                    do throws(W3C.PNG.Image.Error) {
-                        bytes = try made.get()
-                    } catch {
-                        throw .png(error)
-                    }
-                    let file = output + "/" + numbered(position) + ".png"
-                    try write(bytes, to: file)
-                    written.append(file)
-                    position = position.successor.saturating()
-                }
+                return try await stills(of: reel, keys, keeping: store, drawing: answer, into: output)
 
             #if canImport(AVFoundation)
                 case .movie:
@@ -242,6 +221,37 @@
             }
         }
 
+        static func stills<Key>(
+            of reel: Motion.Reel<Key>,
+            _ keys: [Key]?,
+            keeping store: Picture::Picture.Store?,
+            drawing answer: Picture::Picture.Drawing,
+            into directory: Swift.String
+        ) async throws(Error) -> [Swift.String] {
+            let feed = reel.sequence(keys, store: store, drawing: answer)
+            var written: [Swift.String] = []
+            var position = Ordinal.zero
+            while true {
+                let made: Result<[Byte], W3C.PNG.Image.Error>?
+                do throws(Motion.Hosting.Picture.Frames.Error) {
+                    made = try await feed.frame(at: position)
+                } catch {
+                    throw Error(reel.failure(error, of: keys))
+                }
+                guard let made else { return written }
+                let bytes: [Byte]
+                do throws(W3C.PNG.Image.Error) {
+                    bytes = try made.get()
+                } catch {
+                    throw .png(error)
+                }
+                let file = directory + "/" + numbered(position) + ".png"
+                try write(bytes, to: file)
+                written.append(file)
+                position = position.successor.saturating()
+            }
+        }
+
         static func mixed<Key>(_ film: Film.Cut<Key>, of reel: Motion.Reel<Key>, _ keys: [Key]?, to name: Swift.String, cached: Bool) async throws(Error) -> [Swift.String] {
             let file = name + ".wav"
             guard let sound = film.sound else { throw .silent }
@@ -262,7 +272,7 @@
                                 guard let first = positions.first, let last = positions.last else { return nil }
                                 let from = reel.format.rate.start(of: first)
                                 let until = reel.format.rate.start(of: last + 1)
-                                return from < until ? from..<until : nil
+                                return from..<Swift.max(from, until)
                             }
                         )
                     } ?? whole
@@ -586,16 +596,8 @@
 
     extension Film.Command {
         public static func decimals(_ value: Double, _ places: Cardinal) -> Swift.String {
-            guard value.isFinite else { return value < 0 ? "-inf" : "inf" }
-            let places = Int(bitPattern: places)
-            var scale = 1.0
-            for _ in 0..<places { scale *= 10 }
-            let whole = (abs(value) * scale).rounded()
-            let integer = Int(whole / scale)
-            let sign = value < 0 && whole > 0 ? "-" : ""
-            guard places > 0 else { return sign + "\(integer)" }
-            let fraction = Swift.String(Int(whole - Double(integer) * scale))
-            return sign + "\(integer)." + Swift.String(repeating: "0", count: Swift.max(places - fraction.count, 0)) + fraction
+            let size = Formatter.Number(fractionDigits: places).format(value.magnitude)
+            return value < 0 && size.contains { $0 != "0" && $0 != "." } ? "-" + size : size
         }
 
         static func keys<Key>(_ names: [Swift.String], in reel: Motion.Reel<Key>) throws(Error) -> [Key]? {
@@ -628,21 +630,11 @@
                 throw Error(error)
             }
             var written: [Swift.String] = []
-            for sheet in proof.sheets {
-                guard let bytes = prints.sheets[sheet.name] else { continue }
-                let file = directory + "/sheet-" + name + (sheet.name.isEmpty ? "" : "-" + sheet.name) + ".png"
-                try write(bytes, to: file)
-                written.append(file)
-            }
-            for still in proof.stills {
-                guard let bytes = prints.stills[still] else { continue }
-                let file = directory + "/" + name + "-" + numbered(still) + ".png"
-                try write(bytes, to: file)
-                written.append(file)
-            }
-            for picture in proof.pictures.keys.sorted() {
-                guard let bytes = prints.pictures[picture] else { continue }
-                let file = directory + "/" + name + "-" + picture + ".png"
+            let sheets = proof.sheets.map { ("sheet-" + name + ($0.name.isEmpty ? "" : "-" + $0.name), prints.sheets[$0.name]) }
+            let stills = proof.stills.map { (name + "-" + numbered($0), prints.stills[$0]) }
+            let pictures = proof.pictures.keys.sorted().map { (name + "-" + $0, prints.pictures[$0]) }
+            for case (let print, let bytes?) in sheets + stills + pictures {
+                let file = directory + "/" + print + ".png"
                 try write(bytes, to: file)
                 written.append(file)
             }

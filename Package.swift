@@ -34,6 +34,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/file-cache", branch: "main"),
         .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
+        .package(url: "https://github.com/rule-codes/formatter", branch: "main", traits: ["Number"]),
     ],
     targets: [
         .target(
@@ -68,6 +69,7 @@ let package = Package(
                 .product(name: "File System", package: "file-system", condition: .when(traits: ["Command"])),
                 .product(name: "Process", package: "process", condition: .when(traits: ["Command"])),
                 .product(name: "Process Current", package: "process", condition: .when(traits: ["Command"])),
+                .product(name: "Formatter", package: "formatter", condition: .when(traits: ["Command"])),
                 .product(name: "Signal", package: "signal", condition: .when(traits: ["Command"])),
                 .product(name: "Sound File", package: "sound", condition: .when(traits: ["Command"])),
                 .product(name: "Shader", package: "shader", condition: .when(traits: ["Command"])),
@@ -101,6 +103,7 @@ let package = Package(
                 .target(name: "Film Command"),
                 .product(name: "Motion AVFoundation", package: "motion"),
                 .product(name: "Picture", package: "picture"),
+                .product(name: "Picture PNG", package: "picture", condition: .when(traits: ["Command"])),
                 .product(name: "Picture Metal", package: "picture", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS])),
                 .product(
                     name: "Command",

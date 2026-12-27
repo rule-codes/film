@@ -79,6 +79,39 @@
             }
         }
 
+        @Test(.timeLimit(.minutes(1))) func `measures that fail are reported with what failed`() async throws {
+            var film = try Self.film()
+            film.measures = { _ throws(Film.Failure) in throw Film.Failure("no level") }
+            let request = Film.Command.Request(.mix, output: try Path(validating: Scratch.path()))
+            await #expect {
+                try await Film.Command.run(film, request)
+            } throws: { error in
+                guard let error = error as? Film.Command.Error, case .sound(let failure) = error else { return false }
+                return failure == Film.Failure("no level")
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `a part of no frames has no sound`() async throws {
+            var film = try Self.film()
+            let end = Rate.thirty.start(of: 5)
+            film.parts = Timeline.Stack(film.parts.layers + [Timeline.Layer(Film.Cut<Swift.String>.Drawing("none") { { _ in .empty } }, over: end..<end)])
+            let written = try await Film.Command.run(film, Film.Command.Request(.mix, output: try Path(validating: Scratch.path()), parts: ["none"]))
+            #expect(try Signal<Float>(reading: try Path(validating: written[0])).count == 0)
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `a sound that cannot be written is reported`() async throws {
+            let directory = Scratch.path()
+            try FileManager.default.createDirectory(atPath: directory + "/reel.wav/full", withIntermediateDirectories: true)
+            let film = try Self.film()
+            let request = Film.Command.Request(.mix, output: try Path(validating: directory))
+            await #expect {
+                try await Film.Command.run(film, request)
+            } throws: { error in
+                guard let error = error as? Film.Command.Error, case .wave(.unwritable) = error else { return false }
+                return true
+            }
+        }
+
         @Test(.timeLimit(.minutes(1))) func `a silent film has nothing to mix`() async throws {
             let film = try Self.film(sounding: false)
             await #expect(throws: Film.Command.Error.self) {
