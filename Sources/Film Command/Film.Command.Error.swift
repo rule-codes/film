@@ -25,6 +25,8 @@
 
             case outside(Ordinal)
 
+            case length(Cardinal.Error)
+
             case building(Swift.String, Typesetting.Error)
 
             case frames(Motion.Hosting.Picture.Frames.Error)

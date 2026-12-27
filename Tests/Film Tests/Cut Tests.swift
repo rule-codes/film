@@ -38,7 +38,7 @@ struct `Cut Tests` {
         let reel = try Self.cut().reel
         #expect(reel.parts.map(\.key) == ["one", "none", "two"])
         #expect(reel.parts.map(\.frames) == [3, 0, 5])
-        #expect(reel.frames == 8)
+        #expect(try reel.frames == 8)
         #expect(reel.format == Self.format)
     }
 

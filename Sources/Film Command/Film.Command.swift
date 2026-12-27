@@ -211,7 +211,12 @@
                     guard let referencePath = request.reference else { throw .path("") }
                     let reference = try await decoding(referencePath)
                     let pairs = try layout(width: request.width, font: request.font, of: reference)
-                    let positions = keys.map { reel.positions(of: $0).count } ?? Int(clamping: reel.frames)
+                    let positions: Int
+                    do throws(Cardinal.Error) {
+                        positions = if let keys { reel.positions(of: keys).count } else { Int(clamping: try reel.frames) }
+                    } catch {
+                        throw .length(error)
+                    }
                     let length = reel.format.rate.start(of: Integer(positions))
                     return try await compare(
                         reference,
