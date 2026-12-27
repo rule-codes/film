@@ -239,15 +239,14 @@
                     throw Error(reel.failure(error, of: keys))
                 }
                 guard let made else { return written }
-                let bytes: [Byte]
-                do throws(W3C.PNG.Image.Error) {
-                    bytes = try made.get()
-                } catch {
-                    throw .png(error)
+                switch made {
+                case .success(let bytes):
+                    let file = directory + "/" + numbered(position) + ".png"
+                    try write(bytes, to: file)
+                    written.append(file)
+
+                case .failure(let error): throw .png(error)
                 }
-                let file = directory + "/" + numbered(position) + ".png"
-                try write(bytes, to: file)
-                written.append(file)
                 position = position.successor.saturating()
             }
         }
@@ -668,16 +667,17 @@
                     }
                     if let drawn, read(mark) == [Byte](utf8: drawn), read(file) != nil { continue }
                 }
-                let bytes: [Byte]
+                let take: Motion.Take
                 do throws(Motion.Reel<Key>.Error) {
-                    let take = try await reel.take(of: [key], every: request.every, store: store, drawing: answer)
-                    do throws(Motion.Take.Error) {
-                        bytes = try take.written()
-                    } catch {
-                        throw Motion.Reel<Key>.Error.take(error)
-                    }
+                    take = try await reel.take(of: [key], every: request.every, store: store, drawing: answer)
                 } catch {
                     throw Error(error)
+                }
+                let bytes: [Byte]
+                do throws(Motion.Take.Error) {
+                    bytes = try take.written()
+                } catch {
+                    throw .take(error)
                 }
                 try write(bytes, to: file)
                 try write([Byte](utf8: drawn ?? ""), to: mark)

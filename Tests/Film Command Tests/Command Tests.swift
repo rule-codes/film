@@ -175,7 +175,7 @@
             #expect(throws: Command.Error.self) { try Request.parse(["sheet", "out", "--columns", "0"]) }
             #expect(throws: Command.Error.self) { try Request.parse(["sheet"]) }
             #expect(throws: Command.Error.helpRequested) { try Request.parse(["--help"]) }
-            #expect(Request.help.contains("--part"))
+            #expect(Request.help.contains("--part") && Request.help.contains("--sound"))
         }
 
         @Test(.timeLimit(.minutes(1))) func `a part no reel has is refused before anything is written`() async throws {
@@ -319,6 +319,13 @@
             let film = Self.cut([Self.opening, Timeline.Layer(drawing, over: Rate.thirty.start(of: 4)..<Rate.thirty.start(of: 6))])
             #expect(try await Self.failure(film, Request(action, output: try Self.path(directory), uncached: true)) == .building("broken", .measure))
             #expect(try await Self.failure(film, Request(action, output: try Self.path(directory), cache: try Self.path(directory + "/cache"))) == .building("broken", .measure))
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `a take at a rate its file cannot hold is refused`() async throws {
+            let rate = try Rate(36_893_488_147_419_103_232)
+            let part = Timeline.Layer(Cut.Drawing("quick") { { _ in .empty } }, over: 0..<rate.start(of: 1))
+            let film = Cut(Motion.Format(width: 4, height: 4, rate: rate), parts: Timeline.Stack([part]))
+            #expect(try await Self.failure(film, Request(.take, output: try Self.path(Self.directory()), uncached: true)) == .take(.rate))
         }
 
         @Test(.timeLimit(.minutes(1))) func `frames of no width are no pictures`() async throws {
