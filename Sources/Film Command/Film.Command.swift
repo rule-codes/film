@@ -534,7 +534,7 @@
                 } catch {
                     throw .channel(error)
                 }
-                let levels = first.levels(every: Cardinal(rate.nearest(to: 0.01).clamped(UInt.self)))
+                let levels = first.levels(every: Cardinal(rate.nearest(to: 0.01)?.clamped(UInt.self) ?? 1))
                 let reach = levels.rate.start(of: Integer(10))
                 for cut in film.cuts {
                     let at = cut.approximation(as: Double.self)
