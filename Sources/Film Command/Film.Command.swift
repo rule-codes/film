@@ -535,13 +535,13 @@
                     "peak\t\(Self.decimals(programme.peak, 1)) dBTP",
                     "length\t\(Self.decimals(seconds, 2)) s, picture \(Self.decimals(picture.approximation(as: Double.self), 2)) s",
                 ]
-                let first: Signal<Float>
+                let levels: Signal<Float>
                 do throws(Signal<Float>.Error) {
-                    first = try Signal<Float>(rate: rate, channels: [mix.channel(.zero)])
+                    levels = try Signal<Float>(rate: rate, channels: [mix.channel(.zero)])
+                        .levels(every: Cardinal(rate.nearest(to: 0.01)?.clamped(UInt.self) ?? 1))
                 } catch {
                     throw .channel(error)
                 }
-                let levels = first.levels(every: Cardinal(rate.nearest(to: 0.01)?.clamped(UInt.self) ?? 1))
                 let reach = levels.rate.start(of: Integer(10))
                 for cut in film.cuts {
                     let at = cut.approximation(as: Double.self)
