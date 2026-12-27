@@ -486,13 +486,15 @@
             }
 
             static func png(_ frames: [Raster<Pixel.BGRA>], width: Cardinal?) throws(Error) -> [Byte] {
-                let tiles = frames.map { frame -> Raster<Picture::Picture.Pixel> in
+                let tiles = try frames.map { frame throws(Error) -> Raster<Picture::Picture.Pixel> in
                     let linear = frame.map { Picture::Picture.Pixel($0) }
                     guard let width, frame.width > .zero else { return linear }
                     let height = Cardinal(UInt(Int(clamping: width) * Int(clamping: frame.height) / Int(clamping: frame.width)))
-                    return linear.resampled(width: width, height: height, .box) { (from: Picture::Picture.Pixel, to: Picture::Picture.Pixel, parameter: Float) in
+                    let tile = linear.resampled(width: width, height: height, .box) { (from: Picture::Picture.Pixel, to: Picture::Picture.Pixel, parameter: Float) in
                         from.interpolated(to: to, at: parameter)
                     }
+                    guard let tile else { throw .sheet(.count) }
+                    return tile
                 }
                 let row: Raster<Picture::Picture.Pixel>
                 do throws(Raster<Picture::Picture.Pixel>.Error) {
