@@ -237,10 +237,10 @@
         }
 
         @Test func `the options of compare, a draft and a sound are read on every platform`() throws {
-            let arguments = ["take", "out", "--reference", "a.mp4", "--step", "0.25", "--pairs", "2", "--width", "10", "--font", "f.ttf", "--every", "2"]
+            let arguments = ["take", "out", "--reference", "a.mp4", "--step", "0.25", "--pairs", "2", "--width", "10", "--font", "f.ttf", "--contexts", "3", "--every", "2"]
             let request = try Request.parse(arguments + ["--offset", "2", "--fade-in", "1", "--fade-out", "3", "--gain", "1"])
             let step = try Rational(numerator: 1, denominator: 4)
-            #expect(request == Request(.take, output: "out", reference: "a.mp4", step: step, pairs: 2, width: 10, font: "f.ttf", every: 2, offset: 2, rise: 1, fall: 3))
+            #expect(request == Request(.take, output: "out", reference: "a.mp4", step: step, pairs: 2, width: 10, font: "f.ttf", contexts: 3, every: 2, offset: 2, rise: 1, fall: 3))
             #expect(throws: Command.Error.self) { try Request.parse(["take", "out", "--step", "-1"]) }
             #expect(throws: Command.Error.self) { try Request.parse(["take", "out", "--gain", "-1"]) }
             #expect(throws: Command.Error.self) { try Request.parse(["take", "out", "--sound", "s.m4a"]) }
