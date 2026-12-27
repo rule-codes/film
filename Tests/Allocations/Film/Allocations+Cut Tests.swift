@@ -14,9 +14,17 @@
 
         static let filmDrawing = FilmCut.Drawing("one") { { _ in .empty } }
 
+        static let filmCuts: Timeline.Series = {
+            do throws(Timeline.Series.Error) {
+                return try Timeline.Series(ordered: [0, 1, 2])
+            } catch {
+                fatalError("\(error)")
+            }
+        }()
+
         static let filmParts: Timeline.Stack<FilmCut.Drawing> = {
             do throws(Timeline.Stack<FilmCut.Drawing>.Error) {
-                return try Timeline.Stack.sequence([Self.filmDrawing, Self.filmDrawing], cuts: Timeline.Series(ordered: [0, 1, 2]))
+                return try Timeline.Stack.sequence([Self.filmDrawing, Self.filmDrawing], cuts: Self.filmCuts)
             } catch {
                 fatalError("\(error)")
             }
