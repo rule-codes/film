@@ -102,10 +102,22 @@ let package = Package(
                 .product(name: "Motion AVFoundation", package: "motion"),
                 .product(name: "Picture", package: "picture"),
                 .product(name: "Picture Metal", package: "picture", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS])),
-                .product(name: "Command", package: "command"),
+                .product(
+                    name: "Command",
+                    package: "command",
+                    condition: .when(traits: ["Command"])
+                ),
                 .product(name: "Signal", package: "signal"),
-                .product(name: "Sound File", package: "sound"),
-                .product(name: "File System", package: "file-system"),
+                .product(
+                    name: "Sound File",
+                    package: "sound",
+                    condition: .when(traits: ["Command"])
+                ),
+                .product(
+                    name: "File System",
+                    package: "file-system",
+                    condition: .when(traits: ["Command"])
+                ),
             ]
         ),
     ],
