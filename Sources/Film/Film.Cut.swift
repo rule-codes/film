@@ -52,10 +52,9 @@ extension Film.Cut {
             over: ground,
             parts: parts.snapped(to: rate).layers.map { part in
                 let frames = rate.index(at: part.lifetime.upperBound) - rate.index(at: part.lifetime.lowerBound)
-                let count: Cardinal = if let count = frames.exactly(UInt.self) { Cardinal(count) } else { .zero }
                 return Motion.Reel<Key>.Part(
                     keeping: part.content.key,
-                    frames: count,
+                    frames: Cardinal(frames.clamped(UInt.self)),
                     building: part.content.building
                 )
             },

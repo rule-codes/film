@@ -42,6 +42,11 @@ struct `Cut Tests` {
         #expect(reel.format == Self.format)
     }
 
+    @Test func `a part of more frames than a count holds has the largest count`() {
+        let layer = Timeline.Layer(Self.drawing("endless"), over: 0..<Rate.thirty.start(of: 36_893_488_147_419_103_232))
+        #expect(Cut(Self.format, parts: Timeline.Stack([layer])).reel.parts.map(\.frames) == [Cardinal(UInt.max)])
+    }
+
     @Test func `a part of no frames shows nowhere`() throws {
         let reel = try Self.cut().reel
         #expect(reel.positions(of: ["none"]).isEmpty)

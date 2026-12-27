@@ -175,7 +175,7 @@
             #expect(throws: Command.Error.self) { try Request.parse(["sheet", "out", "--columns", "0"]) }
             #expect(throws: Command.Error.self) { try Request.parse(["sheet"]) }
             #expect(throws: Command.Error.helpRequested) { try Request.parse(["--help"]) }
-            #expect(Request.help.contains("--part") && Request.help.contains("--sound"))
+            #expect(Request.help.contains("--part") && Request.help.contains("--sound <"))
         }
 
         @Test(.timeLimit(.minutes(1))) func `a part no reel has is refused before anything is written`() async throws {
