@@ -157,7 +157,7 @@
                     let file = output + "/" + numbered(position) + ".png"
                     try write(bytes, to: file)
                     written.append(file)
-                    position += Cardinal.one
+                    position = position.successor.saturating()
                 }
 
             #if canImport(AVFoundation)
