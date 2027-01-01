@@ -6,6 +6,7 @@
     import Signal
     import Sound_File
     import Synchronization
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @Suite(.scratch) struct `Mix Tests` {
@@ -32,7 +33,7 @@
             return film
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a film's sound is written whole, or only its parts`() async throws {
+        @Test(.hang) func `a film's sound is written whole, or only its parts`() async throws {
             let directory = Scratch.path()
             let film = try Self.film()
             let whole = try await Film.Command.run(film, Film.Command.Request(.mix, output: try Path(validating: directory)))
@@ -43,7 +44,7 @@
             #expect(try Signal<Float>(reading: try Path(validating: part[0])).count == 30)
         }
 
-        @Test(.timeLimit(.minutes(1))) func `no-cache reaches the film's sound, and a run without it leaves the store in use`() async throws {
+        @Test(.hang) func `no-cache reaches the film's sound, and a run without it leaves the store in use`() async throws {
             // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
             let asked = Mutex<[Bool]>([])
             var film = try Self.film()
@@ -58,7 +59,7 @@
             #expect(asked.withLock { $0 } == [false, true])
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a film's measures of its sound are written beside it`() async throws {
+        @Test(.hang) func `a film's measures of its sound are written beside it`() async throws {
             var film = try Self.film()
             film.measures = { sound throws(Film.Failure) in ["samples \(sound.count)", "done"] }
             let directory = Scratch.path()
@@ -67,7 +68,7 @@
             #expect(try String(contentsOfFile: written[1], encoding: .utf8) == "samples 50\ndone\n")
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a sound that fails is reported with what failed`() async throws {
+        @Test(.hang) func `a sound that fails is reported with what failed`() async throws {
             struct Missing: Swift.Error {}
             var film = try Self.film()
             film.sound = { _ throws(Film.Failure) in throw Film.Failure(Missing()) }
@@ -79,7 +80,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1))) func `measures that fail are reported with what failed`() async throws {
+        @Test(.hang) func `measures that fail are reported with what failed`() async throws {
             var film = try Self.film()
             film.measures = { _ throws(Film.Failure) in throw Film.Failure("no level") }
             let request = Film.Command.Request(.mix, output: try Path(validating: Scratch.path()))
@@ -91,7 +92,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a part of no frames has no sound`() async throws {
+        @Test(.hang) func `a part of no frames has no sound`() async throws {
             var film = try Self.film()
             let end = Rate.thirty.start(of: 5)
             film.parts = Timeline.Stack(film.parts.layers + [Timeline.Layer(Film.Cut<Swift.String>.Drawing("none") { { _ in .empty } }, over: end..<end)])
@@ -99,7 +100,7 @@
             #expect(try Signal<Float>(reading: try Path(validating: written[0])).count == 0)
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a sound that cannot be written is reported`() async throws {
+        @Test(.hang) func `a sound that cannot be written is reported`() async throws {
             let directory = Scratch.path()
             try FileManager.default.createDirectory(atPath: directory + "/reel.wav/full", withIntermediateDirectories: true)
             let film = try Self.film()
@@ -112,7 +113,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a silent film has nothing to mix`() async throws {
+        @Test(.hang) func `a silent film has nothing to mix`() async throws {
             let film = try Self.film(sounding: false)
             await #expect(throws: Film.Command.Error.self) {
                 try await Film.Command.run(film, Film.Command.Request(.mix, output: try Path(validating: Scratch.path())))
