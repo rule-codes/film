@@ -122,7 +122,7 @@ let package = Package(
                     package: "file-system",
                     condition: .when(traits: ["Command"])
                 ),
-                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions", condition: .when(traits: ["Command"])),
             ]
         ),
     ],
