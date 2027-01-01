@@ -20,6 +20,8 @@ extension Film {
 
         public var ducked: (@Sendable (_ cached: Bool) async throws(Film.Failure) -> (open: Signal<Float>, ducked: Signal<Float>))?
 
+        public var origin: (@Sendable () async throws(Film.Failure) -> Film.Origin?)?
+
         public var measures: (@Sendable (Signal<Float>) async throws(Film.Failure) -> [Swift.String])?
 
         public init(
@@ -30,6 +32,7 @@ extension Film {
             proofs: Proofs = Proofs(),
             sound: (@Sendable (_ cached: Bool) async throws(Film.Failure) -> Signal<Float>)? = nil,
             ducked: (@Sendable (_ cached: Bool) async throws(Film.Failure) -> (open: Signal<Float>, ducked: Signal<Float>))? = nil,
+            origin: (@Sendable () async throws(Film.Failure) -> Film.Origin?)? = nil,
             measures: (@Sendable (Signal<Float>) async throws(Film.Failure) -> [Swift.String])? = nil
         ) {
             self.format = format
@@ -39,6 +42,7 @@ extension Film {
             self.proofs = proofs
             self.sound = sound
             self.ducked = ducked
+            self.origin = origin
             self.measures = measures
         }
     }

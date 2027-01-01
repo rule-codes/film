@@ -131,7 +131,7 @@
                 return written
 
             case .mix:
-                return try await mixed(film, of: whole, keys, to: output + "/" + label, cached: !request.uncached)
+                return try await mixed(film, of: whole, keys, to: output + "/" + label, cached: !request.uncached, keeping: sounds(request))
 
             case .take:
                 return try await takes(of: reel, request, keeping: store, drawing: answer)
@@ -216,7 +216,7 @@
 
                 case .review:
                     guard let movie = request.reference else { throw .path("") }
-                    return try await reviewed(film, reel: reel, movie: movie, into: directory, cached: !request.uncached)
+                    return try await reviewed(film, reel: reel, movie: movie, into: directory, cached: !request.uncached, keeping: sounds(request))
             #endif
             }
         }
@@ -251,12 +251,13 @@
             }
         }
 
-        static func mixed<Key>(_ film: Film.Cut<Key>, of reel: Motion.Reel<Key>, _ keys: [Key]?, to name: Swift.String, cached: Bool) async throws(Error) -> [Swift.String] {
+        static func mixed<Key>(_ film: Film.Cut<Key>, of reel: Motion.Reel<Key>, _ keys: [Key]?, to name: Swift.String, cached: Bool, keeping store: File.Cache?) async throws(Error) -> [Swift.String]
+        {
             let file = name + ".wav"
             guard let sound = film.sound else { throw .silent }
             let whole: Signal<Float>
             do throws(Film.Failure) {
-                whole = try await sound(cached)
+                whole = try await film.kept("mix", in: store, reading: \.first, writing: { [$0] }) { () async throws(Film.Failure) in try await sound(cached) }
             } catch {
                 throw .sound(error)
             }
@@ -321,6 +322,12 @@
         public static let limit = File.Cache.Limit.bytes(10_000_000_000)
 
         public static let store: File.Cache? = File.Cache.directory("Motion/Frames").map { File.Cache($0, limit: limit) }
+
+        public static let sounds: File.Cache? = File.Cache.directory("Film/Sound").map { File.Cache($0, limit: limit) }
+
+        static func sounds(_ request: Request) -> File.Cache? {
+            request.uncached ? nil : request.cache.map { File.Cache(File.Directory($0), limit: limit) } ?? sounds
+        }
 
         #if canImport(AVFoundation)
             static func fed(
@@ -420,7 +427,8 @@
                 reel: Motion.Reel<Key>,
                 movie: Path,
                 into directory: Path,
-                cached: Bool
+                cached: Bool,
+                keeping store: File.Cache?
             ) async throws(Error) -> [Swift.String] {
                 let decoding = try await decoding(movie)
                 let count = Int(clamping: decoding.inspection.frames)
@@ -476,7 +484,7 @@
                     written.append(file)
                 }
 
-                lines += try await heard(film, movie: movie, picture: decoding.inspection.duration, cached: cached)
+                lines += try await heard(film, movie: movie, picture: decoding.inspection.duration, cached: cached, keeping: store)
                 let file = output + "/review.txt"
                 try write([Byte](utf8: lines.joined(separator: "\n") + "\n"), to: file)
                 written.append(file)
@@ -519,7 +527,7 @@
                 }
             }
 
-            static func heard<Key>(_ film: Film.Cut<Key>, movie: Path, picture: Rational, cached: Bool) async throws(Error) -> [Swift.String] {
+            static func heard<Key>(_ film: Film.Cut<Key>, movie: Path, picture: Rational, cached: Bool, keeping store: File.Cache?) async throws(Error) -> [Swift.String] {
                 let rate: Rate
                 do throws(Rate.Error) {
                     rate = try Rate(Integer(48_000))
@@ -561,7 +569,13 @@
                 if let ducked = film.ducked {
                     let made: (open: Signal<Float>, ducked: Signal<Float>)
                     do throws(Film.Failure) {
-                        made = try await ducked(cached)
+                        made = try await film.kept(
+                            "ducked",
+                            in: store,
+                            reading: { $0.count == 2 ? (open: $0[0], ducked: $0[1]) : nil },
+                            writing: { [$0.open, $0.ducked] },
+                            making: { () async throws(Film.Failure) in try await ducked(cached) }
+                        )
                     } catch {
                         throw .sound(error)
                     }

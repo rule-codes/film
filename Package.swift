@@ -32,6 +32,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/timeline", branch: "main"),
         .package(url: "https://github.com/rule-codes/command", branch: "main"),
         .package(url: "https://github.com/rule-codes/file-cache", branch: "main"),
+        .package(url: "https://github.com/rule-codes/fingerprint", branch: "main"),
         .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
         .package(url: "https://github.com/rule-codes/formatter", branch: "main", traits: ["Number"]),
@@ -41,6 +42,9 @@ let package = Package(
         .target(
             name: "Film",
             dependencies: [
+                .product(name: "Byte", package: "byte"),
+                .product(name: "File Cache", package: "file-cache"),
+                .product(name: "Fingerprint", package: "fingerprint"),
                 .product(name: "Motion", package: "motion"),
                 .product(name: "Motion Reel", package: "motion"),
                 .product(name: "Picture", package: "picture"),
@@ -76,7 +80,7 @@ let package = Package(
                 .product(name: "Shader", package: "shader", condition: .when(traits: ["Command"])),
                 .product(name: "Shader Metal", package: "shader", condition: .when(traits: ["Command"])),
                 .product(name: "Rational", package: "rational", condition: .when(traits: ["Command"])),
-                .product(name: "Byte", package: "byte", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS], traits: ["Command"])),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Command"])),
                 .product(name: "Raster", package: "raster", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS], traits: ["Command"])),
                 .product(name: "Sound", package: "sound", condition: .when(traits: ["Command"])),
                 .product(name: "Sound AVFoundation", package: "sound", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS], traits: ["Command"])),
@@ -98,6 +102,8 @@ let package = Package(
             dependencies: [
                 .product(name: "Path", package: "path"),
                 .product(name: "Path Foundation Integration", package: "path"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "File Cache", package: "file-cache"),
                 .product(name: "Motion", package: "motion"),
                 .product(name: "Motion Reel", package: "motion"),
                 .target(name: "Film"),
