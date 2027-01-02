@@ -1,5 +1,6 @@
 #if Command
     import Byte
+    import IEEE_754
     import Rational
     import Signal
 
@@ -16,30 +17,16 @@
             return bytes
         }
 
-        static func floats(_ bytes: ArraySlice<Byte>) -> [Float] {
-            var floats: [Float] = []
-            floats.reserveCapacity(bytes.count / 4)
-            var (word, shift): (UInt32, UInt32) = (0, 0)
-            for byte in bytes {
-                word |= UInt32(byte.bitPattern) << shift
-                shift = (shift &+ 8) & 31
-                guard shift == 0 else { continue }
-                floats.append(Float(bitPattern: word))
-                word = 0
-            }
-            return floats
-        }
-
         static func signals(_ bytes: [Byte]) -> [Signal<Float>]? {
             var signals: [Signal<Float>] = []
             var rest = bytes[...]
             while let end = rest.firstIndex(of: Byte(bitPattern: 0x0A)) {
-                let head = Swift.String(decoding: rest[..<end].map(\.bitPattern), as: UTF8.self).split(separator: " ")
+                let head = Swift.String(decoding: rest[..<end], as: UTF8.self).split(separator: " ")
                 rest = rest[end...].dropFirst()
                 guard head.count == 3, let frequency = Rational(Swift.String(head[0])), let channels = UInt(head[1]), let count = Int(head[2]),
                     count >= 0, count <= rest.count / 4
                 else { return nil }
-                let samples = floats(rest.prefix(4 * count))
+                guard let samples = [Float](bytes: rest.prefix(4 * count).map(\.bitPattern)) else { return nil }
                 rest = rest.dropFirst(4 * count)
                 do {
                     signals.append(try Signal(rate: try Rate(frequency), channels: Cardinal(channels), samples: samples))
