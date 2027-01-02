@@ -17,6 +17,6 @@ extension Film {
 extension Film.Origin {
     public init?(_ edition: File.Cache.Edition?, of subject: some Any) {
         guard let edition, let bytes = Fingerprint.bytes(of: subject) else { return nil }
-        self.init(edition, bytes: bytes.map(Byte.init(bitPattern:)))
+        self.init(edition, bytes: bytes)
     }
 }
