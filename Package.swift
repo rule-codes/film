@@ -14,6 +14,7 @@ let package = Package(
     products: [
         .library(name: "Film", targets: ["Film"]),
         .library(name: "Film Command", targets: ["Film Command"]),
+        .library(name: "Film Test Support", targets: ["Film Test Support"]),
     ],
     traits: [
         .trait(name: "Command", description: "Film Command: a film's proofs, sound, movie and review written from the command line")
@@ -89,10 +90,18 @@ let package = Package(
                 .product(name: "ITU R BS 1770 Signal", package: "itu-r-bs-1770", condition: .when(platforms: [.macOS, .iOS, .tvOS, .visionOS], traits: ["Command"])),
             ]
         ),
+        .target(
+            name: "Film Test Support",
+            dependencies: [
+                .target(name: "Film"),
+                .product(name: "Motion", package: "motion"),
+            ]
+        ),
         .testTarget(
             name: "Film Tests",
             dependencies: [
                 .target(name: "Film"),
+                .target(name: "Film Test Support"),
                 .product(name: "Motion", package: "motion"),
                 .product(name: "Motion Reel", package: "motion"),
                 .product(name: "Picture", package: "picture"),

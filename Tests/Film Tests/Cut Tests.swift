@@ -1,4 +1,5 @@
 import Film
+import Film_Test_Support
 import Motion
 import Motion_Reel
 import Picture
@@ -21,6 +22,10 @@ struct `Cut Tests` {
 
     static func drawing(_ key: Swift.String) -> Cut.Drawing {
         Cut.Drawing(key) { { _ in .empty } }
+    }
+
+    @Test func `a cut keeps the law of a film`() throws {
+        #expect(Film.Laws.format(of: try Self.cut()))
     }
 
     static func cut() throws -> Cut {
